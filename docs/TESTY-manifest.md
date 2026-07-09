@@ -319,7 +319,7 @@
 2025  ━━━━━━━━━━━━━━━━ MEG-II (μ→eγ) ━━━━━━━━━━━━━━ LIV GRB (Fermi-LAT)
 2026  ━━━━━━━━ MEG-II limit ━━━━━━━━ BR(μ→eγ) test
 2027  ━━━━━━━━ Hyper-K pierwsze dane ━━━━━━━━ LHC Run 3 (resonant lep.)
-2028  ━━━ CMB-S4 pierwsze ━━━ LEGEND-1000 ━━━ CASPEr (axion 28 neV)
+2028  ━━━ CMB-S4 pierwsze ━━━ LEGEND-1000 ━━━ CASPEr (axion 57 neV)
 2030  ━━━━━━━━━━━━ LiteBIRD (r, B_TTB) ━━━━━━━━━━━━
 2032  ━━━━━━━━━━━━ CMB-S4 final ━━━━━━━━━━━━
 2035  ━━━━━━━━ LISA SGWB ━━━━━━━━ Einstein T. ━━━━━━━━ HL-LHC SUSY
@@ -336,7 +336,7 @@
 2. ✗ CMB-S4 mierzy $f_{NL}^{\text{eq}} < 5$ (2035)
 3. ✗ LISA NIE widzi SGWB $>10^{-13}$ (2035)
 4. ✗ LiteBIRD mierzy $B_{TTB}=0$ (2030)
-5. ✗ CASPEr NIE widzi axion 28 neV (2030)
+5. ✗ CASPEr NIE widzi axion 57 neV (2030)
 6. ✗ HL-LHC NIE widzi SUSY do 6 TeV (2035)
 
 → **Spin(10) sieciowy obalony**
@@ -347,7 +347,7 @@
 2. ✓ CMB-S4 mierzy $f_{NL}^{\text{eq}}=14.5\pm 2$ (2035)
 3. ✓ LISA widzi SGWB $\Omega\sim 10^{-7}$ przy 1 mHz (2035)
 4. ✓ LiteBIRD mierzy $B_{TTB}\neq 0$ (2030)
-5. ✓ CASPEr wykryje sygnał 28 neV (2030)
+5. ✓ CASPEr wykryje sygnał 57 neV (2030)
 6. ✓ HL-LHC widzi SUSY @ 4-6 TeV (2035)
 
 → **Spin(10) sieciowy staje się Teorią Wszystkiego**

@@ -271,7 +271,7 @@ SUSY chroni kształt potencjału inflacji przed poprawkami kwantowymi → $r$ i 
 | **★★★ f_NL^equil** | **14.5** | **CMB-S4** | **2035** | **14.5σ** |
 | **★★★ SGWB** | $\Omega\sim 10^{-7}$ | **LISA** | **2035** | **7 dekad** |
 | **★★★ B_TTB ≠ 0** | $\delta_{CP}=-0.358$ | LiteBIRD | 2030 | unikalna |
-| **★★ m_a** | 28 neV | **CASPEr** | **2028** | ★★ |
+| **★★ m_a** | 57 neV | **CASPEr** | **2028** | ★★ |
 | ★★ r | 0.0125 | LiteBIRD | 2030 | σ~10⁻³ |
 | ★★ n_s | 0.967 | CMB-S4 | 2028 | σ~10⁻³ |
 | ★★ Bispectrum | 70%eq+30%loc | CMB-S4 | 2035 | unikalny |
@@ -375,7 +375,7 @@ Heksalogia SHZSpin10QuantumEngine zbudowała **most** od:
 1. CMB-S4 zmierzy $f_{NL}^{\text{eq}}\approx 14.5$
 2. LISA zobaczy SGWB o $\Omega\sim 10^{-7}$
 3. LiteBIRD zmierzy $B_{TTB}\neq 0$
-4. CASPEr wykryje axion 28 neV
+4. CASPEr wykryje axion 57 neV
 5. HL-LHC znajdzie SUSY przy $M_{\text{SUSY}}\sim 4$ TeV
 
 **→ Spin(10) sieciowy heksalog staje się dominującą Teorią Wszystkiego XXI wieku.**

@@ -222,7 +222,7 @@ Porównanie:
 |---|---|---|
 | KSVZ | $10^{9-12}$ GeV | $\mu$eV–meV |
 | DFSZ | $10^{9-12}$ GeV | $\mu$eV–meV |
-| **Spin(10)** | $10^{16}$ GeV | **28 neV** |
+| **Spin(10)** | $10^{16}$ GeV | **57 neV** |
 
 ### 5.5. Detektory
 
@@ -290,7 +290,7 @@ W **pentalogu** trzy generacje są konsekwentnie wyprowadzone z:
 | $M_{\text{GUT}}$ | $10^{11}$ GeV (Spin10) → $10^{16}$ z SUSY | LHC, Hyper-K | ⚠️ SUSY? |
 | $B_{TTB}\neq 0$ | $\delta_{CP}=-0.358$ | LiteBIRD | **★★★ UNIKALNA** |
 | $f_{NL}^{\text{TTE}}$ | 0.0047 | LiteBIRD | marginalna |
-| $m_a$ (axion Spin(10)) | 28 neV | **CASPEr** | ★★ |
+| $m_a$ (axion Spin(10)) | 57 neV | **CASPEr** | ★★ |
 | $\Omega_a h^2$ | 0.12 | Planck | ✓ |
 | $\tau_p$ (z M_GUT) | wymaga SUSY | Hyper-K | ⚠️ |
 
@@ -301,7 +301,7 @@ W **pentalogu** trzy generacje są konsekwentnie wyprowadzone z:
 | **★★★ f_NL^equil** | **14.5** | **CMB-S4** | **2035** | **14.5σ** |
 | **★★★ SGWB** | $\Omega\sim 10^{-7}$ | **LISA** | **2035** | **7 dekad** |
 | **★★★ B_TTB** | $\delta_{CP}=-0.358$ | LiteBIRD | 2030 | unikalna |
-| **★★ m_a** | 28 neV | CASPEr | 2028 | ★★ |
+| **★★ m_a** | 57 neV | CASPEr | 2028 | ★★ |
 | ★★ r | 0.0125 | LiteBIRD | 2030 | σ~10⁻³ |
 | ★★ n_s | 0.967 | CMB-S4 | 2028 | σ~10⁻³ |
 | ★★ Bispectrum | 70%eq+30%loc | CMB-S4 | 2035 | unikalny |
@@ -422,7 +422,7 @@ W **pentalogu** trzy generacje są konsekwentnie wyprowadzone z:
 - **5 wielkich pytań fizyki** ma odpowiedź w modelu
 - **Kompletna unifikacja**: GUT + grawitacja + inflacja + materia + obserwable
 
-**Jeśli CMB-S4 zmierzy $f_{NL}^{\text{eq}}\approx 14.5$, LISA zobaczy SGWB o $\Omega\sim 10^{-7}$, a CASPEr wykryje axion 28 neV — Spin(10) sieciowy stanie się dominującą Teorią Wszystkiego.**
+**Jeśli CMB-S4 zmierzy $f_{NL}^{\text{eq}}\approx 14.5$, LISA zobaczy SGWB o $\Omega\sim 10^{-7}$, a CASPEr wykryje axion 57 neV — Spin(10) sieciowy stanie się dominującą Teorią Wszystkiego.**
 
 **To nie jest model "wszystko pasuje" — to model z konkretnymi, falsyfikowalnymi, unikalnymi sygnaturami opartymi na topologii grafu, grupie Spin(10), emergentnej geometrii i fizyce pól gauge.**
 

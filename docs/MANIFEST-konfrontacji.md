@@ -12,7 +12,7 @@
 | **IUPUI** | running | Torsja 5. siła ($\alpha_5\sim 10^{-6}$) | ★★ | ★★ |
 | **HE-LHC** | 2027+ | Split-SUSY (m_g̃=10.6 TeV) | ★★ | ★★ |
 | **Hyper-K** | 2027+ | $\tau_p\sim 10^{36}$ lat | ★★ | ★★ |
-| **CASPEr** | 2028 | Axion 28 neV | ★★★ | ★★★ |
+| **CASPEr** | 2028 | Axion 57 neV | ★★★ | ★★★ |
 | **CMB-S4** | 2028+ | $n_s^{AS}=0.962$, $f_{NL}^{eq}=14.5$ | ★★★ | ★★★ |
 | **LiteBIRD** | 2030 | $r=0.0125$, $B_{TTB}\neq 0$ | ★★★ | ★★★ |
 | **LISA** | 2035 | SGWB $\Omega\sim 10^{-7}$ | ★★★★ | ★★★★ |
@@ -104,21 +104,21 @@
 ## 5. CASPEr (2028+) — axion
 
 ### Predykcja Spin(10)
-- $m_a = 28.5$ neV
+- $m_a = 57.0$ neV
 - $f_a = M_{GUT} = 2\times 10^{16}$ GeV
 - $\Omega_a h^2 = 0.12$ (cała DM)
 
 ### Czułość CASPEr
 - Pasmo: peV do neV
-- Spin(10) prediction: **28.5 neV ✓ W ZASIĘGU**
+- Spin(10) prediction: **57.0 neV ✓ W ZASIĘGU**
 
 ### Sygnatura
 - NMR axion search (spin precession)
-- **28.5 neV** jest w sweet spot CASPEr
+- **57.0 neV** jest w sweet spot CASPEr
 - DMRadio/ABRACADABRA potwierdzą
 
 ### Konfrontacja
-- ADMX ($\mu$eV): NEGATYWNA (28 neV ≠ 1-10 μeV)
+- ADMX ($\mu$eV): NEGATYWNA (57 neV ≠ 1-10 μeV)
 - To **unikalna sygnatura** Spin(10) vs KSVZ/DFSZ
 
 ---
@@ -245,7 +245,7 @@
 - MEG-III: BR($\mu\to e\gamma$)
 
 ### Faza 2 (2028-2032): Pierwsze detekcje
-- **CASPEr**: axion 28 neV ✓ (jeśli OK)
+- **CASPEr**: axion 57 neV ✓ (jeśli OK)
 - **Hyper-K**: proton decay (jeśli $\tau<10^{36}$)
 - **CMB-S4**: $n_s$, $f_{NL}^{eq}=14.5$
 - **LiteBIRD**: $r=0.0125$, $B_{TTB}\neq 0$
@@ -268,7 +268,7 @@
 1. ✅ CMB-S4: $f_{NL}^{eq} = 14.5\pm 2$
 2. ✅ LISA: SGWB $\Omega\sim 10^{-7}$ przy 1 mHz
 3. ✅ LiteBIRD: $B_{TTB}\neq 0$
-4. ✅ CASPEr: axion 28 neV
+4. ✅ CASPEr: axion 57 neV
 
 → Spin(10) staje się dominującą Teorią Wszystkiego
 

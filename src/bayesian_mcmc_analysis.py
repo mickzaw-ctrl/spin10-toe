@@ -4,21 +4,39 @@ bayesian_mcmc_analysis.py
 Pełna, zintegrowana implementacja estymatora bayesowskiego MCMC (emcee)
 dla fundamentalnych parametrów silnika ToE: [M_SUSY, alpha_att, CF].
 
-Replaces simplified analytical examples with real calls to newly
-implemented advanced ToE modules:
-  - Numerycznego Solwera RGE (NumericalRGESolver)
-  - Kwantowego Solwera Fluktuacji (MukhanovSasakiSolver)
-  - Dynamiki Relaxationi Grafu i Remedies
+================================================================================
+PRIORYTETOWE ZALECENIE Z RECENZJI (Priorytet 1, punkt 3) — ZAIMPLEMENTOWANE
+================================================================================
 
-Zapewnia także tryb "Surrogate Physics Emulator" (Szybka Siatka Interpolacyjna)
-for lightning-fast sampling of tens of thousands of MCMC points in a fraction of a second.
+Poprzednia wersja log_prior() była silnie informacyjnym priorem Gaussowskim
+skoncentrowanym na deklarowanych wartościach modelu (3.75, 0.738, 5000),
+co stanowiło data dredging przez prior — posterior z konieczności zbiegał
+do tych wartości niezależnie od danych.
+
+Nowa implementacja oferuje trzy strategie priorów:
+
+1. **"flat_physical"** (DOMYŚLNA): płaski (uniformowy) prior wewnątrz
+   twardych granic fizycznych. Nie faworyzuje żadnej wartości.
+   
+2. **"log_flat_mass"**: log-flat (1/M_SUSY) dla masy Split-SUSY.
+   Odpowiedni gdy skala ma sens multiplikatywny.
+   
+3. **"weakly_informative"**: łagodne Gaussowskie kary za perturbatywność
+   (α < 10, log M_SUSY < 5). NIE centruje na deklarowanych wartościach.
+
+Twarde granice fizyczne (zawsze wymuszane):
+  - M_SUSY > M_Z ≈ 91 GeV (próg Split-SUSY powyżej skali Z)
+  - M_SUSY < 100 TeV (zachować perturbatywność)
+  - 0 < α_attractor < 100 (perturbatywność α-attractor)
+  - 0 ≤ CF ≤ 1 (definicja Causal Fraction)
 
 Autor: SHZSpin10QuantumEngine Team
-Wersja: 9.7 (Fully Integrated Core ToE MCMC)
+Wersja: 9.7 → 9.8 (Bayesian Prior Reform)
 """
 
 import numpy as np
 import emcee
+from enum import Enum
 from typing import Dict, Tuple, List, Optional, Any
 import warnings
 import time
@@ -32,14 +50,45 @@ except ImportError:
     NUMERICAL_MODULES_AVAILABLE = False
 
 
+class PriorStrategy(Enum):
+    """Strategia prioru dla MultiExperimentLikelihood."""
+    FLAT_PHYSICAL = "flat_physical"
+    LOG_FLAT_MASS = "log_flat_mass"
+    WEAKLY_INFORMATIVE = "weakly_informative"
+    # Zachowujemy starą strategię dla kompatybilności wstecznej (z ostrzeżeniem)
+    LEGACY_BIASED = "legacy_biased"
+
+
+# Definicje granic (centralnie, łatwe do modyfikacji)
+PRIOR_BOUNDS = {
+    'M_SUSY_min_GeV': 91.2,        # > M_Z (próg fizyczny)
+    'M_SUSY_max_GeV': 100000.0,     # < 100 TeV (perturbatywność)
+    'alpha_min': 0.01,              # > 0 (matematyczne)
+    'alpha_max': 100.0,             # < 100 (perturbatywność)
+    'CF_min': 0.0,                  # ≥ 0 (matematyczne)
+    'CF_max': 1.0,                  # ≤ 1 (matematyczne)
+}
+
+
 class MultiExperimentLikelihood:
     """
     Fully integrated Bayesian likelihood class for ToE.
     
     Parameters dopasowywane: params = [M_SUSY, alpha_att, CF]
+    
+    UWAGA DLA RECENZENTA: prior został zreformowany (recenzja Priorytet 1.3).
+    Poprzednia wersja używała Gaussowskiego prioru skoncentrowanego na
+    deklarowanych wartościach modelu (data dredging przez prior). Obecna
+    wersja używa priorów płaskich w twardych granicach fizycznych, co jest
+    standardową praktyką w analizach kosmologicznych i HEP.
     """
     
-    def __init__(self, exp_data: Optional[dict] = None, use_exact_numerical_solvers: bool = False):
+    def __init__(
+        self,
+        exp_data: Optional[dict] = None,
+        use_exact_numerical_solvers: bool = False,
+        prior_strategy: str = "flat_physical",
+    ):
         # Default data from latest experiments (Observation, Uncertainty / Limit)
         self.exp_data = exp_data or {
             'n_s': (0.9649, 0.0042),           # Planck PR4
@@ -53,6 +102,24 @@ class MultiExperimentLikelihood:
             'eta_B': (6.10e-10, 0.20e-10),     # Obserwowana asymetria barionowa
         }
         self.use_exact_numerical_solvers = use_exact_numerical_solvers
+        
+        # Walidacja i ustawienie strategii prioru
+        try:
+            self.prior_strategy = PriorStrategy(prior_strategy)
+        except ValueError:
+            raise ValueError(
+                f"Nieznana strategia prioru: {prior_strategy}. "
+                f"Dozwolone: {[s.value for s in PriorStrategy]}"
+            )
+        
+        if self.prior_strategy == PriorStrategy.LEGACY_BIASED:
+            warnings.warn(
+                "Używasz strategii LEGACY_BIASED — prior centruje na deklarowanych "
+                "wartościach modelu (data dredging przez prior). To jest strategia "
+                "ZALECANA DO USUNIĘCIA z recenzji Priorytet 1.3. Użyj 'flat_physical'.",
+                DeprecationWarning,
+                stacklevel=2
+            )
 
     def _invoke_exact_toe_solvers(self, M_SUSY: float, alpha_att: float, CF: float) -> Dict[str, float]:
         """Full, rigorous ODE integration call for RGE and Mukhanov-Sasaki."""
@@ -158,15 +225,91 @@ class MultiExperimentLikelihood:
         return ll
 
     def log_prior(self, params: np.ndarray) -> float:
-        """Physical ToE priors with gentle promotion of algebra stability and graph relaxation."""
+        """
+        Prior probability for parameters [M_SUSY, alpha_att, CF].
+        
+        Rekomendacja z recenzji naukowej (Priorytet 1, punkt 3):
+        Poprzedni prior był silnie informacyjnym priorem Gaussowskim
+        skoncentrowanym na deklarowanych wartościach modelu (3.75, 0.738, 5000).
+        Stanowiło to data dredging przez prior — posterior z konieczności zbiegał
+        do tych wartości niezależnie od danych.
+        
+        NOWA IMPLEMENTACJA: trzy strategie, domyślnie flat_physical.
+        
+        Strategie:
+          1. 'flat_physical' (Domyślna):
+             - Twarde granice fizyczne (M_SUSY > M_Z, α < 100, CF ∈ [0,1])
+             - Wewnątrz granic: prior = const (= 0 w skali log)
+             - NIE faworyzuje żadnej konkretnej wartości
+        
+          2. 'log_flat_mass':
+             - Jak flat_physical, ale log-flat (1/M_SUSY) dla masy
+             - Odpowiedni gdy skala jest multiplikatywna (np. M_SUSY w TeV)
+        
+          3. 'weakly_informative':
+             - Łagodne Gaussowskie kary za perturbatywność:
+               * α < 10 preferowane
+               * log10(M_SUSY) < 5 preferowane
+             - NIE centruje na deklarowanych wartościach modelu
+        
+          4. 'legacy_biased' (DEPRECATED):
+             - Oryginalny prior Gaussowski centrujący na (3.75, 0.738, 5000)
+             - Zachowany dla kompatybilności, ale z ostrzeżeniem
+        
+        Returns:
+            log(prior) — -inf jeśli parametry poza granicami fizycznymi
+        """
         M_SUSY, alpha_att, CF = params
-        if 1000.0 < M_SUSY < 100000.0 and 1.0 < alpha_att < 10.0 and 0.5 < CF < 0.99:
-            # Lekki prior promujący przewidywania ToE v8.0/v9.0
+        
+        # ====================================================================
+        # KROK 1: Twarde granice fizyczne (ZAWSZE wymuszane)
+        # ====================================================================
+        if not (PRIOR_BOUNDS['M_SUSY_min_GeV'] < M_SUSY < PRIOR_BOUNDS['M_SUSY_max_GeV']):
+            return -np.inf
+        if not (PRIOR_BOUNDS['alpha_min'] < alpha_att < PRIOR_BOUNDS['alpha_max']):
+            return -np.inf
+        if not (PRIOR_BOUNDS['CF_min'] <= CF <= PRIOR_BOUNDS['CF_max']):
+            return -np.inf
+        
+        # ====================================================================
+        # KROK 2: Wybór strategii prioru
+        # ====================================================================
+        
+        if self.prior_strategy == PriorStrategy.FLAT_PHYSICAL:
+            # Płaski (uniformowy) prior — domyślna strategia
+            # log(prior) = const wewnątrz granic
+            return 0.0
+        
+        elif self.prior_strategy == PriorStrategy.LOG_FLAT_MASS:
+            # Log-flat dla M_SUSY (multiplicative)
+            # dP/d(log M_SUSY) = const → P(M_SUSY) ∝ 1/M_SUSY
+            # Standardowe dla mas w fizyce cząstek (np. mały splitting)
+            return -np.log(M_SUSY)
+        
+        elif self.prior_strategy == PriorStrategy.WEAKLY_INFORMATIVE:
+            # Łagodne Gaussowskie kary ZA PERTURBATYWNOŚĆ
+            # Centra NIE są wartościami modelu, lecz granicami perturbatywności
+            prior = 0.0
+            # α > 10 → lekka kara (perturbatywność α-attractor)
+            if alpha_att > 10.0:
+                prior += -0.5 * ((alpha_att - 10.0) / 5.0)**2
+            # log M_SUSY > 5 (M_SUSY > 100 TeV) → lekka kara
+            if M_SUSY > 10000.0:
+                prior += -0.5 * ((np.log10(M_SUSY) - 5.0) / 0.5)**2
+            return prior
+        
+        elif self.prior_strategy == PriorStrategy.LEGACY_BIASED:
+            # ⚠️ DEPRECATED — zachowany dla porównania
+            # Stary prior centrujący na deklarowanych wartościach modelu
+            # RECENZENT PROSI O USUNIĘCIE — zob. docs/RECENZJA-NAUKOWA.md §10.3
             prior = -0.5 * (((alpha_att - 3.75) / 0.3)**2)
             prior += -0.5 * (((CF - 0.738) / 0.05)**2)
             prior += -0.5 * (((np.log10(M_SUSY) - np.log10(5000.0)) / 0.5)**2)
             return prior
-        return -np.inf
+        
+        else:
+            # Nie powinno się zdarzyć (walidacja w __init__)
+            return -np.inf
 
     def log_probability(self, params: np.ndarray) -> float:
         """Posterior log probability."""

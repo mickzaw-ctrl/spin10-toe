@@ -99,7 +99,7 @@ print(f"Bayesian Optimal Split-SUSY Scale:       {report['predictions_v7']['baye
 | Tensor ratio $r$ | 0.0125 | LiteBIRD | 2030 | ⏳ in range |
 | $f_{NL}^{equil}$ | 14.5 | CMB-S4 | 2028 | ⏳ in range |
 | SGWB $\Omega_{GW}$(1 mHz) | $10^{-7}$ | LISA | 2035 | ⏳ 7.7 decades above noise |
-| Axion mass $m_a$ | 28.5 neV | CASPEr | 2028 | ⏳ in range |
+| Axion mass $m_a$ | 57.0 neV | CASPEr | 2028 | ⏳ in range |
 | Gluino mass | 10.6 – 12.5 TeV | HE-LHC / FCC | 2027+ | ⏳ in range |
 | Proton lifetime $\tau_p$ | $\sim 10^{35} - 10^{36}$ yr | Hyper-K | 2027+ | ⏳ observable |
 | 5th force $\alpha_5$ | $\sim 10^{-6}$ | IUPUI | 2025+ | ⏳ in range |

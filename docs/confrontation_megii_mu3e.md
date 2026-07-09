@@ -343,7 +343,7 @@ This is a much higher ratio than typical MSSM (~100) due to the specific Yukawa 
 | **Hyper-K** | 2027-2035 | τ_p = 4.9×10³⁶ | testable |
 | **CMB-S4** | 2028+ | f_NL^eq = 14.5 | **14.5σ** |
 | **LISA** | 2035 | SGWB | 7 dekad |
-| **CASPEr** | 2028 | m_a = 28 neV | w zasięgu |
+| **CASPEr** | 2028 | m_a = 57 neV | w zasięgu |
 
 ### 11.2. Spin(10) Split-SUSY has 5 independent tests in 2026-2030
 
