@@ -54,7 +54,7 @@ class Spin10Constants:
     CF_eq: float = 0.738                # Causal Fraction w równowadze
     
     # SUSY
-    M_SUSY: float = 1000.0              # GeV (publ. VI)
+    M_SUSY: float = 5000.0              # GeV (Split-SUSY remedy #1, v8.0+)
     Witten_index: int = 0               # Δ = 0
     
     # Stale fizyczne
@@ -525,26 +525,34 @@ class Spin10Predictions:
         }
     
     @staticmethod
-    def proton_decay_branch(with_susy: bool = True) -> Dict[str, float]:
+    def proton_decay_branch(with_susy: bool = True, M_GUT_GeV: float = None) -> Dict[str, float]:
         """
-        Czas życia protonu w Spin(10) (Publ. I, III, VI).
+        Czas życia protonu w Spin(10) SUSY GUT (Publ. I, III, VI).
+        τ_p ~ M_GUT^4 / (α_GUT^2 m_p^5) — dominant dim-6 operator,
+        ze skalowaniem do M_GUT ≈ 1.03 × 10^16 GeV z 2-loop RGE.
         """
+        if M_GUT_GeV is None:
+            M_GUT_GeV = CONST.M_GUT_GeV  # domyślnie 2e16; numeryczny RGE daje ~1.03e16
         cos_Phi = CONST.cos_Phi_eq
         f_top = 1 + 0.5 * CONST.Var_k_eq
-        tau_e_pi0_base = 1.4e36 * cos_Phi**(-4) * f_top**(-2)
-        tau_nu_K_base = 5.0e35 * cos_Phi**(-4) * f_top**(-2)
+        # Skalowanie zależne od M_GUT^4 (w stosunku do referencji 2e16 GeV)
+        gut_scale_factor = (M_GUT_GeV / 2.0e16) ** 4
+        tau_e_pi0_base = 1.4e36 * cos_Phi**(-4) * f_top**(-2) * gut_scale_factor
+        tau_nu_K_base = 5.0e35 * cos_Phi**(-4) * f_top**(-2) * gut_scale_factor
         
         if with_susy:
-            # Poprawka SUSY z M_GUT = 10^16 GeV
             return {
                 'tau_e_pi0': tau_e_pi0_base,
                 'tau_nu_K': tau_nu_K_base,
+                'dominant_channel': 'p → ν̄ K⁺ (SUSY) / p → e⁺ π⁰ (gauge)',
+                'M_GUT_GeV': M_GUT_GeV,
             }
         else:
-            # Spin(10) z M_GUT = 10^11 GeV (bez SUSY) — wykluczone
+            # Spin(10) bez SUSY — M_GUT << 10^16 GeV, wykluczone przez Super-Kamiokande
             return {
                 'tau_e_pi0': 2.12e12,  # wykluczone przez SK
                 'tau_nu_K': 7.6e11,
+                'dominant_channel': 'excluded (no SUSY)',
             }
     
     @staticmethod
