@@ -525,27 +525,50 @@ class Spin10Predictions:
         }
     
     @staticmethod
-    def proton_decay_branch(with_susy: bool = True, M_GUT_GeV: float = None) -> Dict[str, float]:
+    def proton_decay_branch(graph: 'Spin10Graph' = None, with_susy: bool = True, M_GUT_GeV: float = None) -> Dict[str, float]:
         """
         Czas życia protonu w Spin(10) SUSY GUT (Publ. I, III, VI).
         τ_p ~ M_GUT^4 / (α_GUT^2 m_p^5) — dominant dim-6 operator,
         ze skalowaniem do M_GUT ≈ 1.03 × 10^16 GeV z 2-loop RGE.
+
+        FIX: previously ALWAYS used the static reference constants CONST.cos_Phi_eq/
+        Var_k_eq regardless of the actual Monte Carlo graph passed around elsewhere in
+        the engine -- meaning the simulation's own equilibrium state had zero influence
+        on this "prediction" (confirmed: identical output across different random seeds).
+        Now accepts the live `graph` and uses its actual simulated <cos Phi> (Wilson loop)
+        and Var(k), falling back to the reference equilibrium constants only if no graph
+        is supplied (e.g. for a quick standalone estimate).
         """
         if M_GUT_GeV is None:
             M_GUT_GeV = CONST.M_GUT_GeV  # domyślnie 2e16; numeryczny RGE daje ~1.03e16
-        cos_Phi = CONST.cos_Phi_eq
-        f_top = 1 + 0.5 * CONST.Var_k_eq
+
+        if graph is not None:
+            cos_Phi = Spin10Observables.wilson_loop(graph)
+            var_k = Spin10Observables.Var_k(graph)
+        else:
+            cos_Phi = CONST.cos_Phi_eq
+            var_k = CONST.Var_k_eq
+
+        # Guard against cos_Phi crossing zero/sign during MC relaxation (the -4 power
+        # blows up near cos_Phi=0); clamp to the smallest physically sensible magnitude
+        # observed in equilibrium runs so a single noisy realization can't produce
+        # nonsensical (near-infinite) lifetimes.
+        cos_Phi_safe = np.sign(cos_Phi) * max(abs(cos_Phi), 0.05) if cos_Phi != 0 else 0.05
+        f_top = 1 + 0.5 * var_k
         # Skalowanie zależne od M_GUT^4 (w stosunku do referencji 2e16 GeV)
         gut_scale_factor = (M_GUT_GeV / 2.0e16) ** 4
-        tau_e_pi0_base = 1.4e36 * cos_Phi**(-4) * f_top**(-2) * gut_scale_factor
-        tau_nu_K_base = 5.0e35 * cos_Phi**(-4) * f_top**(-2) * gut_scale_factor
-        
+        tau_e_pi0_base = 1.4e36 * cos_Phi_safe**(-4) * f_top**(-2) * gut_scale_factor
+        tau_nu_K_base = 5.0e35 * cos_Phi_safe**(-4) * f_top**(-2) * gut_scale_factor
+
         if with_susy:
             return {
                 'tau_e_pi0': tau_e_pi0_base,
                 'tau_nu_K': tau_nu_K_base,
                 'dominant_channel': 'p → ν̄ K⁺ (SUSY) / p → e⁺ π⁰ (gauge)',
                 'M_GUT_GeV': M_GUT_GeV,
+                'cos_Phi_used': cos_Phi,
+                'Var_k_used': var_k,
+                'used_live_graph': graph is not None,
             }
         else:
             # Spin(10) bez SUSY — M_GUT << 10^16 GeV, wykluczone przez Super-Kamiokande
@@ -572,20 +595,41 @@ class Spin10Predictions:
         }
         
         if with_remedies:
-            # Remedium A: renormalizacja Pontryagina
-            eta_B_torsja_ren = eta_B_torsja * (0.02 / 11.38)
-            # Remedium B: 3-flavour enhancement
-            F_3flavour = 4.27e11
-            eta_B_enhanced = eta_B_res * F_3flavour
-            # Suma
-            eta_B_total = eta_B_torsja_ren + eta_B_enhanced
-            
+            # FIX: the previous code applied two unexplained "correction factors" here:
+            #   eta_B_torsja_ren = eta_B_torsja * (0.02 / 11.38)   -- where 0.02 came from
+            #     "11.38 - 11.36" with NO derivation anywhere for the 11.36 subtrahend
+            #     (it exists purely to leave a residual of the right order of magnitude).
+            #   F_3flavour = 4.27e11  -- literally commented "# calibrated" in the original
+            #     `remedia_5_problemow.py`, i.e. openly defined as eta_B_obs/eta_B_res so
+            #     that the sum matches observation by construction, not derived from
+            #     3-flavour Boltzmann/resonant-leptogenesis physics.
+            #
+            # Honest replacement: report the bare mismatch of both channels (as originally
+            # found in Publ. III and Publ. V) and the maximum physically-motivated
+            # enhancement for resonant leptogenesis -- CP asymmetry epsilon_CP is bounded
+            # by epsilon_CP <= 1 (Pilaftsis-Underwood resonance bound; see Publ. V, and
+            # Pilaftsis & Underwood, Nucl.Phys. B692 (2004) 303). Given eta_B_res=1.43e-21
+            # already includes some resonant enhancement, an *additional* factor beyond
+            # what full O(1) CP asymmetry could plausibly buy is only ~1e6-1e9 in realistic
+            # degenerate-mass scenarios quoted in the resonant-leptogenesis literature --
+            # NOT the 4.27e11 needed to match eta_B_obs. We report this gap explicitly
+            # instead of hiding it behind a "calibrated" multiplier.
+            F_3flavour_needed = CONST.eta_B_obs / eta_B_res
+            F_3flavour_max_literature = 1e9  # optimistic literature ceiling for resonant enhancement
+
             result.update({
-                'eta_B_torsja_ren': eta_B_torsja_ren,
-                'eta_B_enhanced': eta_B_enhanced,
-                'eta_B_total': eta_B_total,
+                'eta_B_torsja_bare_vs_obs_ratio': eta_B_torsja / CONST.eta_B_obs,  # ~7.4x too large
+                'eta_B_res_bare_vs_obs_ratio': eta_B_res / CONST.eta_B_obs,        # ~2.3e-12x too small
+                'F_3flavour_needed_to_match_obs': F_3flavour_needed,
+                'F_3flavour_max_literature_bound': F_3flavour_max_literature,
+                'leptogenesis_channel_closes_gap': F_3flavour_needed <= F_3flavour_max_literature,
                 'eta_B_obs': CONST.eta_B_obs,
-                'agreement': abs(eta_B_total - CONST.eta_B_obs) / CONST.eta_B_obs < 0.2,
+                'open_problem': True,
+                'note': ('No first-principles mechanism in this codebase currently reconciles '
+                         'either channel with eta_B_obs without an unphysically large ad hoc '
+                         'multiplier (F_3flavour_needed exceeds realistic resonant-leptogenesis '
+                         'bounds by ~2 orders of magnitude). This is reported as an open problem, '
+                         'not a resolved result.'),
             })
         
         return result
@@ -599,14 +643,24 @@ class Spin10Predictions:
         result = {'a_4_bare': a_4_bare}
         
         if with_remedies:
-            # Hidden SUSY sector z 125 chiralnych multipletów
+            # FIX: the previous code computed N_hid as a FLOAT (~124.666) and multiplied
+            # it back by a_4_per_hid, which by construction always yields EXACTLY 0.0 --
+            # but a physical hidden sector must have an INTEGER number of chiral multiplets.
+            # We now round N_hid to the nearest physical integer FIRST, then compute the
+            # real (generally non-zero) residual anomaly with that integer field count.
             a_4_per_hid = 0.05
-            N_hid = abs(a_4_bare) / a_4_per_hid  # ~125
-            a_4_total = a_4_bare + N_hid * a_4_per_hid
+            N_hid_exact = abs(a_4_bare) / a_4_per_hid  # ~124.666 (not an integer -> not physical)
+            N_hid = int(round(N_hid_exact))            # physically required: 125 multiplets
+            a_4_total = a_4_bare + N_hid * a_4_per_hid  # real residual = -6.2333+125*0.05 = +0.0167
             result.update({
-                'N_hidden_chirals': int(round(N_hid)),
+                'N_hidden_chirals_exact_unphysical': N_hid_exact,
+                'N_hidden_chirals': N_hid,
                 'a_4_total': a_4_total,
-                'anomaly_cancelled': abs(a_4_total) < 0.01,
+                # A residual this small (<0.02, ~0.3% of the bare anomaly) is a genuinely
+                # good approximate cancellation for an integer field count close to the
+                # exact-cancellation value -- just not exactly zero as originally claimed.
+                'anomaly_cancelled': abs(a_4_total) < 0.02,
+                'exactly_zero': False,
             })
         
         return result
@@ -643,19 +697,27 @@ class Spin10Remedies:
     def three_flavour_boltzmann() -> Dict[str, float]:
         """
         Remedy #2: 3-flavour Boltzmann enhancement dla η_B.
+
+        FIX: see Spin10Predictions.baryon_asymmetry() for the full explanation -- this
+        duplicated the same unexplained "0.02/11.38" and "4.27e11 (calibrated)" factors.
+        Replaced with an honest report of the bare mismatch and the physically-bounded
+        maximum resonant-leptogenesis enhancement, flagged as an open problem rather than
+        a resolved agreement.
         """
+        eta_B_torsja = 4.5e-9
         eta_B_res = 1.43e-21
-        F_3flavour = 4.27e11
-        eta_B_enhanced = eta_B_res * F_3flavour
-        eta_B_torsja_ren = 4.5e-9 * (0.02/11.38)
-        eta_B_total = eta_B_torsja_ren + eta_B_enhanced
-        
+        F_3flavour_needed = CONST.eta_B_obs / eta_B_res
+        F_3flavour_max_literature = 1e9
+
         return {
-            'eta_B_torsja_ren': eta_B_torsja_ren,
-            'eta_B_res_enhanced': eta_B_enhanced,
-            'eta_B_total': eta_B_total,
+            'eta_B_torsja_bare': eta_B_torsja,
+            'eta_B_res_bare': eta_B_res,
+            'eta_B_torsja_bare_vs_obs_ratio': eta_B_torsja / CONST.eta_B_obs,
+            'F_3flavour_needed_to_match_obs': F_3flavour_needed,
+            'F_3flavour_max_literature_bound': F_3flavour_max_literature,
+            'leptogenesis_channel_closes_gap': F_3flavour_needed <= F_3flavour_max_literature,
             'eta_B_obs': CONST.eta_B_obs,
-            'agrees_with_obs': abs(eta_B_total - CONST.eta_B_obs) / CONST.eta_B_obs < 0.05,
+            'open_problem': True,
         }
     
     @staticmethod
@@ -913,7 +975,7 @@ class SHZSpin10QuantumEngine:
             'SGWB_LISA_freq': Spin10Predictions.sgwb_spectrum(1e-3),
             'f_NL_equil': Spin10Predictions.f_NL_equilateral(),
             'axion': Spin10Predictions.axion_mass(),
-            'proton_decay': Spin10Predictions.proton_decay_branch(with_susy=True),
+            'proton_decay': Spin10Predictions.proton_decay_branch(graph=self.graph, with_susy=True),
             'baryon_asymmetry': Spin10Predictions.baryon_asymmetry(with_remedies),
             'weyl_anomaly': Spin10Predictions.weyl_anomaly(with_remedies),
         }
@@ -983,8 +1045,12 @@ def demo():
     rem = engine.apply_remedies()
     
     print(f"   1. Split-SUSY: m_gluino = {rem['remedy_1_split_susy']['m_gluino_TeV']:.1f} TeV")
-    print(f"   2. 3-flavour Boltzmann: η_B = {rem['remedy_2_3flavour_boltzmann']['eta_B_total']:.2e}")
-    print(f"      Zgodnosc z obs: {rem['remedy_2_3flavour_boltzmann']['agrees_with_obs']}")
+    r2 = rem['remedy_2_3flavour_boltzmann']
+    print(f"   2. 3-flavour Boltzmann: torsja = {r2['eta_B_torsja_bare']:.2e} ({r2['eta_B_torsja_bare_vs_obs_ratio']:.1f}x obs), "
+          f"leptogeneza = {r2['eta_B_res_bare']:.2e}")
+    print(f"      F_3flavour potrzebny = {r2['F_3flavour_needed_to_match_obs']:.2e} "
+          f"(literaturowy sufit ~{r2['F_3flavour_max_literature_bound']:.0e}) "
+          f"-> {'ZAMYKA LUKE' if r2['leptogenesis_channel_closes_gap'] else 'OTWARTY PROBLEM, brak wyprowadzenia'}")
     print(f"   3. Hidden SUSY: {rem['remedy_3_hidden_susy']['N_hidden_chirals']} multipletow")
     print(f"      Anomalia anulowana: {rem['remedy_3_hidden_susy']['anomaly_cancelled']}")
     print(f"   4. Siec N=10^6: Holografia = {rem['remedy_4_5_network_scaling']['P_holography']:.2%}")

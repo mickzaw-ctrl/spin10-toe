@@ -6,4 +6,5 @@ t_vals, g_vals, a_gut, best_M_GUT = NumericalRGESolver.integrate_2loop_rge_flow(
 # Analysis punktu zbieżności  
 analysis = NumericalRGESolver.analyze_unification(t_vals, g_vals)  
 print(f"Scale Unifikacji: M_GUT = {analysis['M_GUT_GeV']:.2e} GeV")  
-print(f"Kąt Weinberga sin^2(theta_W) = {analysis['sin2_theta_W_GUT']:.4f} (Docelowo: 0.375)")
+print(f"Kąt Weinberga na skali M_Z:  sin^2(theta_W) = {analysis['sin2_theta_W_MZ']:.4f} (PDG: 0.23122)")
+print(f"Kąt Weinberga na skali GUT: sin^2(theta_W) = {analysis['sin2_theta_W_GUT']:.4f} (Docelowo: 0.375)")

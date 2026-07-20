@@ -109,13 +109,22 @@ class TwoLoopRGEModule:
                 'numerical_integration_passed': True
             }
         except Exception as e:
-            warnings.warn(f"NumericalRGESolver failed: {e}. Returning default values.")
+            # FIX: this previously swallowed the exception with only a (silenceable)
+            # warnings.warn call, then returned hardcoded "textbook perfect" numbers
+            # (alpha_GUT_inv=24.0, sin2_theta_W=3/8 EXACTLY, quality label "EXCELLENT")
+            # that look like a real, successful computation. A caller reading only the
+            # returned dict (not stderr) would have no way to tell the solver actually
+            # failed. Now the failure is loud and visible in the returned data itself.
+            error_msg = f"NumericalRGESolver failed: {type(e).__name__}: {e}"
+            warnings.warn(error_msg)
+            print(f"[BLAD KRYTYCZNY] {error_msg}")
             return {
-                'M_GUT': 2.0e16,
-                'alpha_GUT_inv': 24.0,
-                'sin2_theta_W_GUT': 3.0/8.0,
-                'unification_quality': 'EXCELLENT',
-                'numerical_integration_passed': False
+                'M_GUT': float('nan'),
+                'alpha_GUT_inv': float('nan'),
+                'sin2_theta_W_GUT': float('nan'),
+                'unification_quality': 'SOLVER_FAILED',
+                'numerical_integration_passed': False,
+                'solver_error': error_msg,
             }
 
 
@@ -388,17 +397,31 @@ class SHZSpin10QuantumEngineV9(SHZSpin10QuantumEngine):
             eta_v, a_e, z_e = MukhanovSasakiSolver.generate_inflationary_background()
             p_spec = MukhanovSasakiSolver.solve_mukhanov_sasaki(k_m, eta_v, a_e, z_e)
             ms_res = MukhanovSasakiSolver.analyze_power_spectrum(k_m, p_spec)
+            ms_res['solver_failed'] = False
         except Exception as e:
-            warnings.warn(f"MukhanovSasakiSolver failed: {e}")
-            ms_res = {'n_s_numeric': 0.9667, 'A_s': 2.1e-9}
+            # FIX: previously silently substituted the exact "textbook" n_s=0.9667,
+            # A_s=2.1e-9 with no indication in the returned data that the real ODE
+            # solve never happened. Now flagged explicitly with the actual error.
+            error_msg = f"MukhanovSasakiSolver failed: {type(e).__name__}: {e}"
+            warnings.warn(error_msg)
+            print(f"[BLAD KRYTYCZNY] {error_msg}")
+            ms_res = {'n_s_numeric': float('nan'), 'A_s': float('nan'),
+                      'solver_failed': True, 'solver_error': error_msg}
 
         # Obliczenia z estymatora Bayesowskiego MCMC
         try:
             from bayesian_mcmc_analysis import MultiExperimentLikelihood
             _, bayes_res = MultiExperimentLikelihood().run_mcmc(n_walkers=16, n_steps=300, burnin=100)
+            bayes_res['solver_failed'] = False
         except Exception as e:
-            warnings.warn(f"MultiExperimentLikelihood failed: {e}")
-            bayes_res = {'bayesian_falsification_passed': True}
+            # FIX: previously silently substituted 'bayesian_falsification_passed': True
+            # -- i.e. a FAILED MCMC run was reported as having PASSED falsification
+            # testing. Now flagged explicitly instead of defaulting to a passing result.
+            error_msg = f"MultiExperimentLikelihood failed: {type(e).__name__}: {e}"
+            warnings.warn(error_msg)
+            print(f"[BLAD KRYTYCZNY] {error_msg}")
+            bayes_res = {'bayesian_falsification_passed': False,
+                         'solver_failed': True, 'solver_error': error_msg}
 
         return {
             'multi_bounce': MultiBounceModule.multi_bounce_report(),
