@@ -46,13 +46,26 @@ def run_demo():
     )
     rw_time = time.time() - start_time
     
-    plateaux = RandomWalkSpectralDimension.compute_spectral_plateaux(t_vals, d_S, N_nodes=N_small)
-    
+    diameter_small = RandomWalkSpectralDimension.estimate_graph_diameter(G_small)
+    plateaux = RandomWalkSpectralDimension.compute_spectral_plateaux(
+        t_vals, d_S, N_nodes=N_small, graph_diameter=diameter_small
+    )
+
     print(f"   Simulation completed in {rw_time:.2f} s.")
+    print(f"   Graph diameter (exact/BFS-estimated): {diameter_small}")
+    print(f"   IR fit window used: t in {plateaux['ir_fit_window']} ({plateaux['ir_fit_window_n_points']} points)")
     print(f"   Spectral dimension d_S(t) flow results:")
     print(f"   - Strefa mikroskopowa UV:  d_S(UV) = {plateaux['d_S_UV']:.2f}")
-    print(f"   - Strefa makroskopowa IR:  d_S(IR) numeric = {plateaux['d_S_IR_numeric']:.2f}")
-    print(f"   - Theora ToE (Remedy #5):  d_S(IR) ToE     = {plateaux['d_S_IR_theoretical_remedy']:.2f}")
+    if plateaux['ir_plateau_reliable']:
+        print(f"   - Strefa makroskopowa IR:  d_S(IR) numeric = {plateaux['d_S_IR_numeric']:.2f}")
+    else:
+        print(f"   - Strefa makroskopowa IR:  NIE MIERZALNE dla tej topologii grafu.")
+        print(f"     FIX: Barabasi-Albert to graf 'ultra-small-world' (diameter={diameter_small}),")
+        print(f"     wiec spacer losowy nasyca sie do rozkladu stacjonarnego zanim mozna")
+        print(f"     wyekstrahowac realne skalowanie dyfuzji IR -- każda liczba w tym oknie")
+        print(f"     to szum skończonego rozmiaru, nie fizyka. Potrzebna inna topologia grafu")
+        print(f"     (siatka/triangulacja o wiekszej srednicy) zeby zmierzyc d_S(IR) uczciwie.")
+    print(f"   - Theora ToE (Remedy #5):  d_S(IR) ToE     = {plateaux['d_S_IR_theoretical_remedy']:.2f}  (formuła teoretyczna, niezależna od pomiaru)")
     
     print(f"\n   Sample of smooth time evolution (parity oscillation elimination):")
     print(f"   {'Time step t':<8} | {'P(t) (Return)':<16} | {'d_S(t) (Spectral Dimension)':<22}")
@@ -86,10 +99,17 @@ def run_demo():
     )
     sim_time = time.time() - start_sim
     
-    plat_large = RandomWalkSpectralDimension.compute_spectral_plateaux(t_vals_l, d_S_l, N_nodes=N_large)
-    
+    diameter_large = RandomWalkSpectralDimension.estimate_graph_diameter(G_large)
+    plat_large = RandomWalkSpectralDimension.compute_spectral_plateaux(
+        t_vals_l, d_S_l, N_nodes=N_large, graph_diameter=diameter_large
+    )
+
     print(f"   NUMERICAL SUCCESS! Full analysis completed in just {sim_time:.2f} s.")
-    print(f"   - Estymacja dimension IR: d_S(IR) = {plat_large['d_S_IR_numeric']:.2f}")
+    print(f"   Graph diameter (BFS-estimated): {diameter_large}")
+    if plat_large['ir_plateau_reliable']:
+        print(f"   - Estymacja dimension IR: d_S(IR) = {plat_large['d_S_IR_numeric']:.2f}")
+    else:
+        print(f"   - Estymacja dimension IR: NIE MIERZALNE (diameter={diameter_large} zbyt mała dla tego okna).")
     print(f"   - Transition from fractal UV dimension to stable spacetime confirmed.")
     
     print("\n   >>> New module 'RandomWalkSpectralDimension' fully ready for integration! <<<")

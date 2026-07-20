@@ -67,7 +67,8 @@ def run_demo():
     print(f"   2-loop integration completed in {time_2:.2f} s.")
     print(f"   - Optymalna scale unifikacji:  M_GUT      = {res_2['M_GUT_GeV']:.2e} GeV")
     print(f"   - Precyzyjne alpha_GUT:        alpha_GUT  = {res_2['alpha_GUT']:.4f} (1/alpha_GUT = {res_2['alpha_GUT_inv']:.2f})")
-    print(f"   - Kąt Weinberga sin^2(theta_W): {res_2['sin2_theta_W_GUT']:.4f}   (Theora ToE: {res_2['sin2_theta_W_GUT_theoretical']:.4f})")
+    print(f"   - Kąt Weinberga na skali M_Z:   sin^2(theta_W) = {res_2['sin2_theta_W_MZ']:.4f}  (PDG MS-bar: {res_2['sin2_theta_W_MZ_pdg_reference']:.4f})")
+    print(f"   - Kąt Weinberga na skali GUT:   sin^2(theta_W) = {res_2['sin2_theta_W_GUT']:.4f}  (Teoria ToE: {res_2['sin2_theta_W_GUT_theoretical']:.4f})")
     print(f"   - Consistency with ToE unification:   {'POSITIVE ✓✓✓' if res_2['perfect_unification_passed'] else 'WYMAGA KOREKTY PROGU'}")
     
     # -------------------------------------------------------------------------

@@ -106,8 +106,14 @@ def run_konfrontacje():
     print(f"   {'Axion Mass m_a':<26} | {f'{ax_mass:.1f} neV':<20} | {'neV - peV (CASPEr)':<20} | {'IN RANGEU CASPEr':<18}")
     
     # Asymetria Barionowa
-    eta_b_model = raport['predictions']['baryon_asymmetry']['eta_B_enhanced']
-    print(f"   {'Asymetria barionowa eta_B':<26} | {eta_b_model:<20.2e} | {'6.10e-10 (Obs)':<20} | {'ZGODNE (Remedy #2)':<18}")
+    # FIX: previously read a fake "eta_B_enhanced" value manufactured by an undocumented
+    # ×4.27e11 "calibrated" multiplier (see Spin10Predictions.baryon_asymmetry() FIX note).
+    # Now honestly reports the bare torsion-channel value and flags this as an open
+    # modeling problem rather than a resolved agreement.
+    eta_b_res = raport['predictions']['baryon_asymmetry']
+    eta_b_torsja_bare = eta_b_res['eta_B_torsja_bare_vs_obs_ratio']
+    status = 'OTWARTY PROBLEM (brak wyprowadzenia)' if eta_b_res.get('open_problem') else 'ZGODNE'
+    print(f"   {'Asymetria barionowa eta_B (torsja)':<26} | {eta_b_torsja_bare:<17.1f}x obs | {'6.10e-10 (Obs)':<20} | {status:<18}")
 
     # =========================================================================
     # PANEL 3: GRAWITACJA KWANTOWA I GEOMETRIA GRAFU

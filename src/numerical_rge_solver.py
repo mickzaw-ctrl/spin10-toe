@@ -185,6 +185,18 @@ class NumericalRGESolver:
         gp_gut_sq = (3.0 / 5.0) * (g_1_gut**2)
         sin2_theta_W_GUT = float(gp_gut_sq / (gp_gut_sq + g_2_gut**2))
 
+        # FIX (scale-labeling bug): the solver previously computed ONLY the GUT-scale
+        # value above and returned/printed it under the generic label "sin^2(theta_W)"
+        # with no scale qualifier -- easily misread as the physical M_Z value (PDG,
+        # MS-bar: sin^2(theta_W)(M_Z) = 0.23122), when it is actually the GUT-scale
+        # value (theoretically ~3/8=0.375 in standard GUT normalization). Both values
+        # are physically meaningful and both are now computed and returned explicitly,
+        # each under an unambiguous, scale-qualified key.
+        g_1_mz, g_2_mz, g_3_mz = g_vals[:, 0]  # t_vals[0] = log(M_Z), the EW boundary condition
+        gp_mz_sq = (3.0 / 5.0) * (g_1_mz**2)
+        sin2_theta_W_MZ = float(gp_mz_sq / (gp_mz_sq + g_2_mz**2))
+        sin2_theta_W_MZ_pdg = 0.23122  # PDG 2022, MS-bar scheme
+
         # In ideal ToE SU(5)/Spin(10) unification sin^2(theta_W) approaches 3/8 = 0.375
         theo_sin2 = 3.0 / 8.0
 
@@ -196,7 +208,9 @@ class NumericalRGESolver:
             'g_2_GUT': float(g_2_gut),
             'g_3_GUT': float(g_3_gut),
             'unification_accuracy': float(diffs[idx_gut]),
-            'sin2_theta_W_GUT': sin2_theta_W_GUT,
+            'sin2_theta_W_MZ': sin2_theta_W_MZ,                 # physical EW-scale value (~0.231)
+            'sin2_theta_W_MZ_pdg_reference': sin2_theta_W_MZ_pdg,
+            'sin2_theta_W_GUT': sin2_theta_W_GUT,                # unification-scale value (~0.375)
             'sin2_theta_W_GUT_theoretical': theo_sin2,
             'perfect_unification_passed': diffs[idx_gut] < 0.05
         }

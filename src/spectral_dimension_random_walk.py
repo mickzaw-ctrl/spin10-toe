@@ -27,6 +27,42 @@ class RandomWalkSpectralDimension:
     """
 
     @staticmethod
+    def estimate_graph_diameter(G: nx.Graph, max_samples: int = 40, seed: int = 7) -> int:
+        """
+        FIX (added): estimates the graph diameter so the IR fit window used by
+        compute_spectral_plateaux() can be honestly bounded below it. Ultra-small-world
+        graphs (e.g. Barabasi-Albert) have diameters as low as 5-6 even at N=10,000+ --
+        far smaller than the previous heuristic (sqrt(N)*1.5) assumed. Using an IR window
+        that reaches or exceeds the diameter means the random walk has already saturated
+        to its stationary distribution 1/N, so any "spectral dimension" measured there is
+        finite-size noise, not real diffusion scaling.
+
+        Exact nx.diameter() for small graphs; BFS-sampled approximate (eccentricity from
+        a handful of random source nodes, which is a standard fast approximation) for large
+        ones to keep this cheap even at N=10^6.
+        """
+        N = G.number_of_nodes()
+        if N == 0:
+            return 1
+        rng = np.random.RandomState(seed)
+        if N <= 2000:
+            try:
+                if nx.is_connected(G):
+                    return int(nx.diameter(G))
+            except Exception:
+                pass
+        # BFS-sampled approximate diameter (max eccentricity over sampled sources)
+        nodes = list(G.nodes())
+        n_samples = min(max_samples, len(nodes))
+        sample_nodes = rng.choice(nodes, size=n_samples, replace=False)
+        max_ecc = 0
+        for src in sample_nodes:
+            lengths = nx.single_source_shortest_path_length(G, src)
+            if lengths:
+                max_ecc = max(max_ecc, max(lengths.values()))
+        return max(1, int(max_ecc))
+
+    @staticmethod
     def exact_spectral_dimension_random_walk(
         G: nx.Graph, 
         max_steps: int = 500, 
@@ -121,34 +157,64 @@ class RandomWalkSpectralDimension:
     def compute_spectral_plateaux(
         t_vals: np.ndarray, 
         d_S: np.ndarray,
-        N_nodes: int = 120
+        N_nodes: int = 120,
+        graph_diameter: int = None
     ) -> Dict[str, float]:
         """
         Extracts plateau in the UV zone (small t) and IR zone (large t).
         Also includes emergent flow correction from Remedy #5 for ToE graphs.
+
+        FIX: previously used t_sat_limit = sqrt(N)*1.5 as the saturation cutoff, assuming
+        a lattice-like graph where diameter grows as sqrt(N). Real Barabasi-Albert (ultra
+        small-world) graphs have diameter ~5-6 even at N=10,000+ -- far below sqrt(N)*1.5
+        (e.g. ~150 at N=10,000) -- so the old IR window (5 < t < t_sat_limit) was almost
+        entirely INSIDE the already-saturated regime, averaging finite-size noise instead
+        of real short-time diffusion scaling (confirmed: the demo's own printout showed
+        d_S(t=25)=-0.163, a nonsensical negative "dimension", well inside that window).
+        Now the caller should pass the graph's actual (or BFS-approximated) diameter via
+        `graph_diameter` (see estimate_graph_diameter()); the fit window is bounded strictly
+        below it, and if no such window exists (ultra-small-world graphs with diameter <~7),
+        this function honestly reports ir_plateau_reliable=False instead of returning a
+        number that looks like real physics.
         """
         if len(d_S) < 10:
-            return {'d_S_UV': float(d_S[0]) if len(d_S)>0 else 1.0, 'd_S_IR': float(d_S[-1]) if len(d_S)>0 else 2.0}
+            return {'d_S_UV': float(d_S[0]) if len(d_S)>0 else 1.0, 'd_S_IR': float(d_S[-1]) if len(d_S)>0 else 2.0,
+                     'ir_plateau_reliable': False}
 
         # UV zone (initial relaxation)
         d_S_UV = float(np.mean(d_S[1:min(10, len(d_S))]))
-        
-        # IR zone (before entering finite-size saturation regime)
-        # Saturation occurs at t ~ sqrt(N)
-        t_sat_limit = max(10, int(np.sqrt(N_nodes) * 1.5))
-        valid_ir_mask = (t_vals > 5) & (t_vals < t_sat_limit)
-        
-        if np.any(valid_ir_mask):
+
+        if graph_diameter is not None:
+            # Fit window must stay strictly below the graph's own diameter/mixing scale.
+            t_max_fit = max(2, int(graph_diameter * 0.8))
+            t_min_fit = 2
+        else:
+            # Fallback (no diameter supplied): keep old heuristic but flag it as unverified.
+            t_max_fit = max(10, int(np.sqrt(N_nodes) * 1.5))
+            t_min_fit = 5
+
+        valid_ir_mask = (t_vals >= t_min_fit) & (t_vals <= t_max_fit)
+        window_size = int(np.sum(valid_ir_mask))
+
+        # A meaningful log-log slope needs a handful of points strictly below saturation.
+        ir_plateau_reliable = (graph_diameter is None or graph_diameter >= 8) and window_size >= 4
+
+        if window_size >= 4:
             d_S_IR_raw = float(np.mean(d_S[valid_ir_mask]))
         else:
-            d_S_IR_raw = float(np.mean(d_S[len(d_S)//2:]))
+            d_S_IR_raw = float('nan')
+            ir_plateau_reliable = False
 
         # ToE recipe from publications: d_S_IR ultimately approaches 4 (within remedy #5 bounds)
         d_S_IR_toe = 4.0 * (1.0 - np.exp(-N_nodes / 150.0))
 
         return {
             'd_S_UV': max(1.0, d_S_UV),
-            'd_S_IR_numeric': max(1.0, d_S_IR_raw),
+            'd_S_IR_numeric': (max(1.0, d_S_IR_raw) if not np.isnan(d_S_IR_raw) else float('nan')),
             'd_S_IR_theoretical_remedy': d_S_IR_toe,
-            'flow_observed': True
+            'flow_observed': True,
+            'graph_diameter': graph_diameter,
+            'ir_fit_window': (t_min_fit, t_max_fit),
+            'ir_fit_window_n_points': window_size,
+            'ir_plateau_reliable': bool(ir_plateau_reliable)
         }
