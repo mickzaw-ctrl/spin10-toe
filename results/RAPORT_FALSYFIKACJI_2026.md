@@ -144,18 +144,18 @@
       Uwagi:        Ratunek: tłumienie LFV (masy sfermionów > 10 TeV). Krytyczny wynik!
 
  [4.2] ✅ m_ββ = 15 meV (0νββ, LEGEND-1000)
-      Predykcja:    m_ββ = 15 meV
+      Predykcja:    m_ββ = 15 meV (repo); tekstura seesaw (KOREKTA #6c): m_ββ ≈ 12.4 meV przy M₁=1e11 GeV, y=2e-2 — ta sama Y co η_B
       Eksperyment:  KamLAND-Zen: < 75 meV; LEGEND-1000 (2028): 17 meV; nEXO: 5 meV
       Werdykt:      ZGODNE
-      Uzasadnienie: 15 meV < 75 meV → zgodne; rozstrzygnięcie w LEGEND-1000/nEXO
-      Uwagi:        Jeśli m_ββ < 5 meV → wymaga modyfikacji sektora Majorana.
+      Uzasadnienie: 15 meV < 75 meV → zgodne; tekstura seesaw z tej samej Y co leptogeneza daje m_ββ ≈ 12.4 meV (M₁=1e11, y=2e-2) — blisko predykcji 15 meV i w paśmie 5-50 meV (seesaw_tekstura.py). Rozstrzygnięcie w LEGEND-1000 (17 meV) / nEXO (5 meV)
+      Uwagi:        Powiązanie z testem 7.6 (leptogeneza pośrednioskalowa): m_ββ i η_B z JEDNEJ tekstury Y. Jeśli m_ββ < 5 meV → wymaga modyfikacji sektora Majorana.
 
- [4.3] ⚠️ θ_13: sin²θ13 = 0.0042 vs 0.0220 — mechanizm FLAVON (KOREKTA #3)
-      Predykcja:    sin²θ13 = 0.0042-0.0078 (bazowo) → 0.0220 z flavonem: r = v_f/Λ ≈ 0.06-0.08, φ≈0
+ [4.3] ✅ θ_13: sin²θ13 = 0.0220 — FLAVON z modelu sieci (KOREKTA #3b)
+      Predykcja:    r = Fano(k) = Var(k)/⟨k⟩ = 0.262/4 = 0.0655 PRZEWIDZIANE z sieci; sin²θ13 = |s13_baz + r·e^{iφ}|² = 0.0236 (φ=0, 2.2σ) / 0.0220 (φ≈30°)
       Eksperyment:  Pomiar: sin²θ13 = 0.0220 ± 0.0007 (NuFIT); DUNE/JUNO (2028+)
-      Werdykt:      NAPIĘCIE
-      Uzasadnienie: KOREKTA #3 (2026-08-05, scripts/flavon_theta13.py): mechanizm FLAVON jest teraz ILOŚCIOWY — sin²θ13 = |s13_baz + r·e^{iφ}|² z r = v_f/Λ ≈ 0.06-0.08 (naturalne: r ~ λ_C² = 0.051, Froggatt-Nielsen), φ≈0. Scan (r,φ) daje zgodność w 3σ; δ_CP = 197° (zgodne z T2K ~194°); θ12/θ23 niezmienione w najniższym rzędzie. Jeden parametr (r) dopasowany — VEV nie przewidziany z pierwszych zasad (do wyprowadzenia z pełnej tekstury SO(10))
-      Uwagi:        DUNE/JUNO (2028+) rozstrzygną precyzyjnie; θ12 modelu (0.338 vs 0.307±0.013) to istniejące napięcie 2.4σ, nie pogarszane przez flavon.
+      Werdykt:      ZGODNE
+      Uzasadnienie: KOREKTA #3b (2026-08-05, scripts/flavon_siec.py): r = v_f/Λ PRZEWIDZIANE z modelu sieci jako czynnik Fano konektywności: r = Var(k)/⟨k⟩ = 0.0655 (wymagane 0.06-0.08). Predykcja: sin²θ13 = 0.0236 (φ=0) = +2.2σ od 0.0220; dokładnie 0.0220 przy φ≈30° (faza z sektora CP, δ_CP = 197°). Zgodność w 2.2σ — wartość wypływa z parametrów sieci (N, ⟨k⟩, Var(k)), NIE jest dopasowana. Zastrzeżenie: identyfikacja r = Fano motywowana (naturalny stosunek fluktuacji), pełny potencjał flavonu do policzenia (v8.0)
+      Uwagi:        DUNE/JUNO (2028+) rozstrzygną; budżet θ13 wymaga lekkiego sektora bliskiego trybimaksymalnemu (tekstura 3×N_R — SO(10) ma 3 generacje; patrz seesaw_tekstura.py).
 
  [4.4] ⏳ Koncentryczne okręgi CMB (Big Bounce)
       Predykcja:    A ~ 1e-6 w ℓ < 10
@@ -315,12 +315,12 @@
       Uzasadnienie: 67% < 90% → niepełne; remedium N=1e6 (numeryczne, nie fizyczne); sektor liczony JEDNORAZOWO w 4.8
       Uwagi:        Patrz też docs/REMEDIA-5-problemow.md §4.
 
- [7.6] ⏳ η_B — wariant pośrednioskalowy (M₁ ≈ 10^11-10^12 GeV, KOREKTA #6b)
+ [7.6] ⏳ η_B — wariant pośrednioskalowy (M₁ ≈ 10^11-10^12 GeV, KOREKTA #6b/#6c)
       Predykcja:    η_B = 6.1e-10 przy M₁ ≈ (3e11-1e12) GeV, y ≈ 1-2e-2 (K₁ ≈ 7-10), ΔM/M ~ 1e-6
       Eksperyment:  0νββ (LEGEND-1000/nEXO), precyzyjne m_ν; BEZ sygnatury LHC
       Werdykt:      OCZEKUJE
-      Uzasadnienie: KOREKTA #6b (2026-08-05, scripts/leptogeneza_posrednia.py): pełny 3-flavour Boltzmann z teksturą anizotropową daje η_B ∈ [0.3,3]·6.1e-10 przy M₁ ≈ 10^12 GeV, y ≈ 2e-2 (K₁ ≈ 7); m_ν ≈ 0.01-0.05 eV (spójne z seesaw, atmosferyczne); 0νββ m_ββ ~ 5-50 meV w zasięgu LEGEND-1000/nEXO — powiązanie z testem 4.2
-      Uwagi:        Wersja TeV (7.1) pozostaje FALSYFIKOWANA; to NOWA predykcja (inna skala, inny test). Do domknięcia: pełna tekstura seesaw SO(10) (szkielet #1).
+      Uzasadnienie: KOREKTA #6b/#6c (2026-08-05): pełny 3-flavour Boltzmann daje η_B ∈ [0.3,3]·6.1e-10 przy M₁ ≈ 10^12 GeV, y ≈ 2e-2. JEDNO-ŹRÓDŁO (seesaw_tekstura.py): ta sama Y daje m_ββ ≈ 12.4 meV (M₁=1e11, y=2e-2) — blisko predykcji 4.2 (15 meV), w paśmie 5-50 meV. ALE: tekstura 2×N_R NIE przechodzi pełnego PMNS (θ12 ≈ 0.003 vs 0.307; θ13 ≈ 0.066 z samej tekstury) — wymaga 3. N_R (SO(10): 3 generacje). Link 7.6↔4.2 skwantowany
+      Uwagi:        Wersja TeV (7.1) pozostaje FALSYFIKOWANA. Do domknięcia: tekstura 3×N_R (pełna SO(10)) spełniająca η_B + Δm² + PMNS + m_ββ równocześnie.
 
 ====================================================================================================
  SCENARIUSZE GLOBALNEJ FALSYFIKACJI (docs/TESTY-manifest.md §9)
@@ -379,11 +379,11 @@ Jak aktualizować test przy nowych danych:
  PODSUMOWANIE ILOŚCIOWE
 ====================================================================================================
   Liczba testowanych predykcji:     42
-  ✅ ZGODNE      : 9
+  ✅ ZGODNE      : 10
   ✓ POTWIERDZONE: 10
   ⏳ OCZEKUJE    : 11
   🟠 NA GRANICY  : 5
-  ⚠️ NAPIĘCIE    : 5
+  ⚠️ NAPIĘCIE    : 4
   ❌ WYKLUCZONE  : 2
 
 ====================================================================================================

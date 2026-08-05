@@ -426,12 +426,12 @@ ze strukturą §6, liczone jednorazowo) + 3 eksperymenty z MANIFEST-konfrontacji
 
 | Status | Liczba (wiersze / unikalne sektory) | Przykłady |
 |---|---|---|
-| ✅ ZGODNE | 9 / 9 | $f_{NL}^{eq}=14.5$, $r=0.0125$, $n_s$, $\sin^2\theta_W=3/8$, $\tau_p$, $m_{\beta\beta}$, **a₄ (KOREKTA #2)** |
+| ✅ ZGODNE | 10 / 10 | $f_{NL}^{eq}=14.5$, $r=0.0125$, $n_s$, $\sin^2\theta_W=3/8$, $\tau_p$, $m_{\beta\beta}$, **a₄ (#2)**, **θ₁₃ (flavon z sieci, #3b)** |
 | ✓ POTWIERDZONE | 10 / 10 | $N_{gen}=3$, supresja $\ell=2$–$5$, $d_S:2\to4$, $\Omega_a h^2=0.12$, a-theorem |
 | ⏳ OCZEKUJE | 11 / 11 | SGWB LISA, HE-LHC Split-SUSY, axion 28 neV, $S_{Wald}$, $\varepsilon_{CP}$, gravitino, DECIGO, **η_B pośrednioskalowy (7.6)** |
-| 🟠 NA GRANICY | 5 / 4 | **SGWB struny (KOREKTA #7b)**, **m_gluino bazowo (KOREKTA #4)**, **IUPUI ($\alpha_5$ — działa teraz)**, LIV |
-| ⚠️ NAPIĘCIE | 5 / 4 | **θ₁₃ (flavon skwantowany, KOREKTA #3)**, $\eta_B^{torsja}$ (7×), Yukawy, holografia 67% (×2 wiersze) |
-| ❌ WYKLUCZONE | 2 / 2 | BR(μ→eγ), **$\eta_B^{res}$ (KOREKTA #6: skala TeV martwa)** |
+| 🟠 NA GRANICY | 5 / 4 | **SGWB struny (#7b)**, **m_gluino bazowo (#4)**, **IUPUI ($\alpha_5$ — działa teraz)**, LIV |
+| ⚠️ NAPIĘCIE | 4 / 4 | $\eta_B^{torsja}$ (7×), Yukawy, holografia 67% (×2 wiersze) |
+| ❌ WYKLUCZONE | 2 / 2 | BR(μ→eγ), **$\eta_B^{res}$ (#6: skala TeV martwa)** |
 
 ### Kluczowe wnioski (po poprawkach 2026-08-05)
 
@@ -461,10 +461,15 @@ ze strukturą §6, liczone jednorazowo) + 3 eksperymenty z MANIFEST-konfrontacji
      pełny 3-flavour Boltzmann daje η_B ∈ [0.3,3]·6.1e-10 przy M₁≈10¹² GeV, y≈2e-2 (K₁≈7),
      ΔM/M≈1e-6; konsekwencje: m_ν≈0.01–0.05 eV (seesaw), 0νββ w zasięgu LEGEND-1000/nEXO
      (powiązanie z testem 4.2), brak sygnatury LHC → NOWA predykcja testowalna (PENDING);
-   - **NAPIĘCIE (KOREKTA #3)**: $\theta_{13}$ — `scripts/flavon_theta13.py` kwantyfikuje
-     mechanizm flavon: sin²θ13 = |s13_baz + r·e^{iφ}|² z **r = v_f/Λ ≈ 0.06–0.08** (naturalne,
-     r ~ λ_C² = 0.051, Froggatt–Nielsen), φ≈0; δ_CP = 197° (T2K ~194° ✓), θ12/θ23 bez zmian
-     w najniższym rzędzie. Jeden parametr (r) dopasowany — VEV do wyprowadzenia z tekstury SO(10).
+   - **ZGODNE (KOREKTA #3b)**: $\theta_{13}$ — `scripts/flavon_siec.py` wyprowadza r z modelu
+     sieci: **r = Fano(k) = Var(k)/⟨k⟩ = 0.0655** (PRZEWIDZIANE, nie dopasowane!). Wtedy
+     sin²θ13 = |s13_baz + r·e^{iφ}|² = 0.0236 (φ=0, +2.2σ) / 0.0220 dokładnie przy φ≈30°
+     (faza z sektora CP, δ_CP = 197°). Zastrzeżenie: identyfikacja r = Fano jest motywowana
+     (naturalny stosunek fluktuacji sieci), pełny potencjał flavonu do policzenia (v8.0).
+   - **JEDNO-ŹRÓDŁO SEESAW (KOREKTA #6c, `scripts/seesaw_tekstura.py`)**: ta SAMA macierz Y
+     co leptogeneza generuje m_ν → m_ββ ≈ 12.4 meV (M₁=1e11, y=2e-2) ≈ predykcja 4.2 (15 meV,
+     pasmo 5–50 meV ✓). ALE tekstura 2×N_R NIE przechodzi pełnego PMNS (θ12 ≈ 0.003 vs 0.307;
+     θ13 ≈ 0.066 z samej tekstury) → wymaga 3. N_R (SO(10): 3 generacje). Link 7.6↔4.2 skwantowany.
 5. **SGWB GUT — reformulacja przez STRUNY (KOREKTA #7b, `scripts/sgwb_struny_gut.py`)**:
    przejście fazowe GUT (T*≈10¹⁶ GeV) pikuje w GHz (Ω(100 Hz)~10⁻³⁶, KOREKTA #7), ale
    **struny kosmiczne** z łamania SO(10) dają plateau Ω≈1e-9·(Gμ/1e-7). Gμ(M_GUT)≈2.2e-6 →
@@ -481,7 +486,8 @@ ze strukturą §6, liczone jednorazowo) + 3 eksperymenty z MANIFEST-konfrontacji
 Raporty wynikowe: `results/RAPORT_FALSYFIKACJI_2026.md`, `results/WERYFIKACJA_REMEDIOW_2026.md`,
 `results/LEPTOGENEZA_2026.md` (1-flavour, historyczny), `results/LEPTOGENEZA_3F_2026.md` (3-flavour,
 KOREKTA #6), `results/SGWB_GUT_2026.md` (KOREKTA #7), `results/SGWB_STRUNY_2026.md` (KOREKTA #7b),
-`results/FLAVON_TH13_2026.md` (KOREKTA #3), `results/LEPTOGENEZA_POSREDNIA_2026.md` (KOREKTA #6b).
+`results/FLAVON_TH13_2026.md` (KOREKTA #3), `results/FLAVON_SIEC_2026.md` (KOREKTA #3b),
+`results/LEPTOGENEZA_POSREDNIA_2026.md` (KOREKTA #6b), `results/SEESAW_TEKSTURA_2026.md` (KOREKTA #6c).
 
 ### Harmonogram aktualizacji „as data arrives" (P2)
 

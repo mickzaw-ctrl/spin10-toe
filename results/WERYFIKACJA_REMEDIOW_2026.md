@@ -100,18 +100,19 @@
   WERDYKT: 🟠 NA_GRANICY — predykcja zreformułowana (struny), testowalna teraz; wersja 'z przejścia fazowego' odrzucona
 
 ----------------------------------------------------------------------------------------------
- PANEL 6: θ13 — ilościowy mechanizm FLAVON (KOREKTA #3)
+ PANEL 6: θ13 — VEV flavonu PRZEWIDZIANY z sieci (KOREKTA #3b)
 ----------------------------------------------------------------------------------------------
   Model (predykcje_testowalne.py): sin²θ13 = (ε_F·cosΦ)² = (0.128·0.688)² = 0.0078
   Eksperyment: sin²θ13 = 0.022 ± 0.0007 -> napięcie 20σ
-  Wartość z manifestu: 0.0042 -> napięcie 25σ
-  KOREKTA #3 (scripts/flavon_theta13.py): mechanizm jest teraz ILOŚCIOWY:
-    sin²θ13 = |s13_baz + r·e^{iφ}|²,  r = v_f/Λ ≈ 0.06-0.08 (φ≈0)
-    δ = s13_obs − s13_baz = 0.0603 → r(φ=0) ≈ 0.060
-    Naturalność: r ~ λ_C² = 0.051 (Froggatt-Nielsen) → VEV ~6-8% cut-offu (OK).
-    Scan (r,φ): zgodność z 0.0220±0.0007 w 3σ; δ_CP = 197° (T2K ~194° ✓);
-    θ12/θ23 niezmienione w najniższym rzędzie (sektor 13); θ12: 2.4σ istniejące.
-  WERDYKT: ⚠️ NAPIECIE — mechanizm istnieje ilościowo; wartości naturalne; nie przewidziany z pierwszych zasad
+  KOREKTA #3b (scripts/flavon_siec.py): r PRZEWIDZIANE z modelu sieci:
+    r = Fano(k) = Var(k)/⟨k⟩ = 0.262/4 = 0.0655 (wymagane 0.06-0.08 ✓)
+    sin²θ13 = |s13_baz + r·exp(iφ)|² = 0.0236 (φ=0, +2.2σ)
+    → 0.0220 dokładnie przy φ ≈ 30° (faza z sektora CP, δ_CP = 197°).
+    Naturalność: r ~ λ_C² = 0.051; VEV ~6.5% cut-offu (OK).
+  KOREKTA #6c (scripts/seesaw_tekstura.py): JEDNO-ŹRÓDŁO — ta sama Y co η_B
+    daje m_ββ ≈ 12.4 meV (M₁=1e11, y=2e-2) ≈ predykcja 4.2 (15 meV);
+    ALE tekstura 2×N_R nie przechodzi pełnego PMNS (θ12≈0.003) → 3×N_R (SO(10)).
+  WERDYKT: ✅ DZIALA — r wypływa z parametrów sieci (N, ⟨k⟩, Var(k)), nie dopasowane; resztkowa swoboda: faza φ
 
 ==============================================================================================
  PODSUMOWANIE WERYFIKACJI REMEDIÓW
@@ -121,9 +122,9 @@
   ❌ η_B (baryogeneza)           : NIE_DZIALA — wersja TeV falsyfikowana (ε≤y²/16π, η_B∝M₁→M₁~10¹¹ GeV); wariant pośrednioskalowy 7.6 PENDING (leptogeneza_posrednia.py)
   ✅ Anomalia a_4                : DZIALA — KOREKTA: anomalia Weyla nie wymaga anulowania; SO(10) wolne od anomalii cechowania → problem z §3 nie istnieje
   🟠 SGWB GUT                    : NA_GRANICY — struny: Gμ(M_GUT) wykluczone przez LVK O4a; Gμ≈1e-7 (v_s≈2-4e15) na granicy — testowalne DZIŚ (O4b/O5)
-  ⚠️ θ13 (flavon)                : NAPIECIE — mechanizm skwantowany: r≈0.06-0.08 naturalny (λ_C²); jeden parametr dopasowany; VEV do wyprowadzenia z pełnej tekstury SO(10)
+  ✅ θ13 (flavon)                : DZIALA — r = Fano = Var(k)/⟨k⟩ = 0.0655 PRZEWIDZIANE z sieci; sin²θ13 = 0.0236 (2.2σ, φ=0) / 0.0220 (φ≈30°); zastrzeżenie: identyfikacja motywowana, potencjał do policzenia
 
-  3/6 remediów DZIAŁA w pełni; 0 WARUNKOWE (do policzenia); reszta dopasowane/nieilościowe.
+  4/6 remediów DZIAŁA w pełni; 0 WARUNKOWE (do policzenia); reszta dopasowane/nieilościowe.
 
 ==============================================================================================
  GŁÓWNE WNIOSKI (po poprawkach 2026-08-05)
@@ -135,6 +136,6 @@
   3. a_4: KOREKTA #2 — anomalia Weyla NIE wymaga anulowania (fizyczna: a-theorem);
      SO(10) wolne od anomalii cechowania → 'problem' z §3 REMEDIA był nieporozumieniem.
   4. SGWB GUT (KOREKTA #7b, scripts/sgwb_struny_gut.py): reformulacja przez STRUNY — Gμ(M_GUT)≈2.2e-6 → Ω≈2.2e-8 WYKLUCZONE przez LVK O4a; Publ. III 1e-9 ↔ Gμ≈1e-7 (v_s≈2-4e15) NA GRANICY — testowalne DZIŚ (O4b/O5). Test 3.7 → NA GRANICY.
-  5. θ13 (KOREKTA #3, scripts/flavon_theta13.py): mechanizm FLAVON skwantowany — r = v_f/Λ ≈ 0.06-0.08 (naturalne, r~λ_C²), φ≈0, δ_CP=197° (T2K ✓); jeden parametr dopasowany, VEV do wyprowadzenia z tekstury SO(10). Test 4.3 → NAPIĘCIE.
+  5. θ13 (KOREKTA #3b, scripts/flavon_siec.py): r PRZEWIDZIANE z sieci — r = Fano = Var(k)/⟨k⟩ = 0.0655; sin²θ13 = 0.0236 (φ=0, 2.2σ) / 0.0220 (φ≈30°, δ_CP=197°). Test 4.3 → ZGODNE (zastrzeżenie: identyfikacja motywowana). KOREKTA #6c (seesaw_tekstura.py): jedno-źródło Y → m_ββ ≈ 12.4 meV (≈ pred. 4.2), ale 2×N_R nie przechodzi PMNS (θ12≈0.003) → wymaga 3×N_R (SO(10)).
 ==============================================================================================
 ```

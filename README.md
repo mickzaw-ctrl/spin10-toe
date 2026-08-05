@@ -120,14 +120,16 @@ python3 scripts/falsyfikacja_bayes.py                       # MCMC (płaskie pri
 python3 scripts/leptogeneza_3flavour.py                     # 3-flavour Boltzmann η_B (7.1, KOREKTA #6)
 python3 scripts/leptogeneza_posrednia.py                    # wariant pośrednioskalowy η_B (7.6, #6b)
 python3 scripts/flavon_theta13.py                           # mechanizm flavon θ13 (4.3, KOREKTA #3)
+python3 scripts/flavon_siec.py                              # r = Fano z sieci (4.3, KOREKTA #3b)
+python3 scripts/seesaw_tekstura.py                          # jedno-źródło: η_B + m_ν + m_ββ (7.6/4.2, #6c)
 python3 scripts/sgwb_struny_gut.py                          # SGWB GUT: struny kosmiczne (3.7, #7b)
 python3 scripts/sgwb_gut_dynamika.py                        # SGWB z dynamiki przejścia fazowego (3.7, #7)
 python3 scripts/porownanie_mcmc.py                          # stary (kołowy) vs nowy MCMC
 pytest tests/test_falsyfikacji.py -q                        # asercje jednostkowe
 ```
 
-**Werdykt (2026-08-05):** ✅ 9 ZGODNE · ✓ 10 POTWIERDZONE · ⏳ 11 OCZEKUJE ·
-🟠 5 NA GRANICY (4 sektory) · ⚠️ 5 NAPIĘCIE (4 sektory) · ❌ 2 WYKLUCZONE (42 wiersze / 40 sektorów).
+**Werdykt (2026-08-05):** ✅ 10 ZGODNE · ✓ 10 POTWIERDZONE · ⏳ 11 OCZEKUJE ·
+🟠 5 NA GRANICY (4 sektory) · ⚠️ 4 NAPIĘCIE (4 sektory) · ❌ 2 WYKLUCZONE (42 wiersze / 40 sektorów).
 
 - **Globalne kryteria obalenia (§9.1 manifestu) NIE są spełnione** — model formalnie niesfalsyfikowany,
   wszystkie decydujące pomiary przypadają na lata 2030–2035.
@@ -135,8 +137,8 @@ pytest tests/test_falsyfikacji.py -q                        # asercje jednostkow
   η_B (skala TeV — patrz KOREKTA #6).
 - **KOREKTY 2026 (poprawa modelu)**: m_gluino „450 GeV" było hardcoded — relacja RGE (R=3.09)
   daje 2.9 TeV @ 1 TeV (na granicy LHC); a₄=−6.23 to anomalia **Weyla** — nie wymaga anulowania;
-  **θ₁₃**: mechanizm flavon skwantowany (r=v_f/Λ≈0.06–0.08, naturalne — KOREKTA #3) → sektor
-  uratowany z WYKLUCZONY na NAPIĘCIE; **SGWB GUT**: reformulacja przez **struny kosmiczne**
+  **θ₁₃**: r = Fano = Var(k)/⟨k⟩ = 0.0655 **PRZEWIDZIANE z sieci** (KOREKTA #3b) →
+  sin²θ13 = 0.0236 (φ=0, 2.2σ) / 0.0220 (φ≈30°) → sektor **ZGODNE**; **SGWB GUT**: reformulacja przez **struny kosmiczne**
   (KOREKTA #7b) — Gμ(M_GUT) wykluczone przez LVK O4a, Gμ≈1e-7 (v_s≈2–4e15 GeV) na granicy,
   testowalne **dziś**; **η_B**: wariant pośrednioskalowy M₁≈10¹¹–10¹² GeV (KOREKTA #6b) —
   nowa predykcja 0νββ (LEGEND-1000/nEXO), bez sygnatury LHC.
@@ -146,7 +148,8 @@ pytest tests/test_falsyfikacji.py -q                        # asercje jednostkow
   stare MCMC (gaussowskie priors) było **kołowe** (porownanie_mcmc.py).
 
 Pełne raporty: `results/RAPORT_FALSYFIKACJI_2026.md`, `results/WERYFIKACJA_REMEDIOW_2026.md`,
-`results/SGWB_STRUNY_2026.md`, `results/FLAVON_TH13_2026.md`, `results/LEPTOGENEZA_POSREDNIA_2026.md`,
+`results/SGWB_STRUNY_2026.md`, `results/FLAVON_TH13_2026.md`, `results/FLAVON_SIEC_2026.md`,
+`results/LEPTOGENEZA_POSREDNIA_2026.md`, `results/SEESAW_TEKSTURA_2026.md`,
 szczegóły w `docs/TESTY-manifest.md` (§12).
 
 ---
@@ -189,6 +192,8 @@ spin10-toe/
 │   ├── sgwb_gut_dynamika.py              # SGWB from phase-transition dynamics (3.7, KOREKTA #7)
 │   ├── sgwb_struny_gut.py                # SGWB GUT: cosmic strings (3.7, KOREKTA #7b)
 │   ├── flavon_theta13.py                 # Flavon mechanism for θ13 (4.3, KOREKTA #3)
+│   ├── flavon_siec.py                   # r = Fano from network (4.3, KOREKTA #3b)
+│   ├── seesaw_tekstura.py               # Single-source seesaw: η_B+m_ν+m_ββ (#6c)
 │   ├── porownanie_mcmc.py                # Old (circular) vs new (flat) MCMC comparison
 │   └── publikacja_*_obliczenia.py        # Pub. I–VI standalone calculations
 ├── tests/

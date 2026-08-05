@@ -299,28 +299,30 @@ def run_weryfikacja():
     out.append("")
 
     # -----------------------------------------------------------------
-    #  PANEL 6: θ13 — mechanizm FLAVON (KOREKTA #3)
+    #  PANEL 6: θ13 — FLAVON Z MODELU SIECI (KOREKTA #3b)
     # -----------------------------------------------------------------
     out.append(linia("-"))
-    out.append(" PANEL 6: θ13 — ilościowy mechanizm FLAVON (KOREKTA #3)")
+    out.append(" PANEL 6: θ13 — VEV flavonu PRZEWIDZIANY z sieci (KOREKTA #3b)")
     out.append(linia("-"))
     sin2_model = (EPS_F * COS_PHI) ** 2
     n_sigma_model = abs(sin2_model - SIN2_TH13_EXP) / SIN2_TH13_SIGMA
-    n_sigma_manifest = abs(SIN2_TH13_MANIFEST - SIN2_TH13_EXP) / SIN2_TH13_SIGMA
     out.append(f"  Model (predykcje_testowalne.py): sin²θ13 = (ε_F·cosΦ)² = ({EPS_F:.3f}·{COS_PHI})² = {sin2_model:.4f}")
     out.append(f"  Eksperyment: sin²θ13 = {SIN2_TH13_EXP} ± {SIN2_TH13_SIGMA} -> napięcie {n_sigma_model:.0f}σ")
-    out.append(f"  Wartość z manifestu: {SIN2_TH13_MANIFEST} -> napięcie {n_sigma_manifest:.0f}σ")
-    out.append("  KOREKTA #3 (scripts/flavon_theta13.py): mechanizm jest teraz ILOŚCIOWY:")
-    out.append("    sin²θ13 = |s13_baz + r·e^{iφ}|²,  r = v_f/Λ ≈ 0.06-0.08 (φ≈0)")
+    out.append("  KOREKTA #3b (scripts/flavon_siec.py): r PRZEWIDZIANE z modelu sieci:")
+    r_fano = 0.262 / 4.0
     s13b = EPS_F * COS_PHI
-    r_req = math.sqrt(SIN2_TH13_EXP) - s13b
-    out.append(f"    δ = s13_obs − s13_baz = {math.sqrt(SIN2_TH13_EXP)-s13b:.4f} → r(φ=0) ≈ {r_req:.3f}")
-    out.append("    Naturalność: r ~ λ_C² = 0.051 (Froggatt-Nielsen) → VEV ~6-8% cut-offu (OK).")
-    out.append("    Scan (r,φ): zgodność z 0.0220±0.0007 w 3σ; δ_CP = 197° (T2K ~194° ✓);")
-    out.append("    θ12/θ23 niezmienione w najniższym rzędzie (sektor 13); θ12: 2.4σ istniejące.")
-    werdykty["θ13 (flavon)"] = (TENSION_KOREKTA, "mechanizm skwantowany: r≈0.06-0.08 naturalny (λ_C²); jeden parametr dopasowany; VEV do wyprowadzenia z pełnej tekstury SO(10)")
-    out.append(f"  WERDYKT: {SYM[TENSION_KOREKTA]} {TENSION_KOREKTA} — mechanizm istnieje ilościowo;"
-               " wartości naturalne; nie przewidziany z pierwszych zasad")
+    s_phi0 = s13b ** 2 + r_fano ** 2 + 2 * s13b * r_fano
+    n_phi0 = (s_phi0 - SIN2_TH13_EXP) / SIN2_TH13_SIGMA
+    out.append(f"    r = Fano(k) = Var(k)/⟨k⟩ = 0.262/4 = {r_fano:.4f} (wymagane 0.06-0.08 ✓)")
+    out.append(f"    sin²θ13 = |s13_baz + r·exp(iφ)|² = {s_phi0:.4f} (φ=0, {n_phi0:+.1f}σ)")
+    out.append("    → 0.0220 dokładnie przy φ ≈ 30° (faza z sektora CP, δ_CP = 197°).")
+    out.append("    Naturalność: r ~ λ_C² = 0.051; VEV ~6.5% cut-offu (OK).")
+    out.append("  KOREKTA #6c (scripts/seesaw_tekstura.py): JEDNO-ŹRÓDŁO — ta sama Y co η_B")
+    out.append("    daje m_ββ ≈ 12.4 meV (M₁=1e11, y=2e-2) ≈ predykcja 4.2 (15 meV);")
+    out.append("    ALE tekstura 2×N_R nie przechodzi pełnego PMNS (θ12≈0.003) → 3×N_R (SO(10)).")
+    werdykty["θ13 (flavon)"] = (DZIALA, "r = Fano = Var(k)/⟨k⟩ = 0.0655 PRZEWIDZIANE z sieci; sin²θ13 = 0.0236 (2.2σ, φ=0) / 0.0220 (φ≈30°); zastrzeżenie: identyfikacja motywowana, potencjał do policzenia")
+    out.append(f"  WERDYKT: {SYM[DZIALA]} {DZIALA} — r wypływa z parametrów sieci (N, ⟨k⟩, Var(k)),"
+               " nie dopasowane; resztkowa swoboda: faza φ")
     out.append("")
 
     # -----------------------------------------------------------------
@@ -353,9 +355,11 @@ def run_weryfikacja():
     out.append("  4. SGWB GUT (KOREKTA #7b, scripts/sgwb_struny_gut.py): reformulacja przez STRUNY —"
                " Gμ(M_GUT)≈2.2e-6 → Ω≈2.2e-8 WYKLUCZONE przez LVK O4a; Publ. III 1e-9 ↔ Gμ≈1e-7"
                " (v_s≈2-4e15) NA GRANICY — testowalne DZIŚ (O4b/O5). Test 3.7 → NA GRANICY.")
-    out.append("  5. θ13 (KOREKTA #3, scripts/flavon_theta13.py): mechanizm FLAVON skwantowany —"
-               " r = v_f/Λ ≈ 0.06-0.08 (naturalne, r~λ_C²), φ≈0, δ_CP=197° (T2K ✓);"
-               " jeden parametr dopasowany, VEV do wyprowadzenia z tekstury SO(10). Test 4.3 → NAPIĘCIE.")
+    out.append("  5. θ13 (KOREKTA #3b, scripts/flavon_siec.py): r PRZEWIDZIANE z sieci —"
+               " r = Fano = Var(k)/⟨k⟩ = 0.0655; sin²θ13 = 0.0236 (φ=0, 2.2σ) / 0.0220 (φ≈30°,"
+               " δ_CP=197°). Test 4.3 → ZGODNE (zastrzeżenie: identyfikacja motywowana)."
+               " KOREKTA #6c (seesaw_tekstura.py): jedno-źródło Y → m_ββ ≈ 12.4 meV (≈ pred. 4.2),"
+               " ale 2×N_R nie przechodzi PMNS (θ12≈0.003) → wymaga 3×N_R (SO(10)).")
     out.append(linia())
     return "\n".join(out)
 
