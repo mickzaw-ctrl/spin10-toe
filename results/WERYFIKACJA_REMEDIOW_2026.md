@@ -120,11 +120,10 @@
   1. Split-SUSY + LFV: DZIAŁA — unifikacja 0.77% od 3/8; m_g̃(5 TeV)≈14.7 TeV (RGE, R=3.09);
      BR(μ→eγ)=8e-14 < limit 2025, testowalne w MEG-II 2026. KOREKTA #4: '450 GeV' było
      hardcoded (R=0.45); poprawnie m_g̃(1 TeV)≈2.9 TeV = NA GRANICY LHC.
-  2. η_B: WARUNKOWE — problem to washout (K=5.8e18), nie ε_CP; wymagana redukcja K o ~4e11
-     przez 3-flavour Boltzmann + małe Yukawy/degenerację ΔM~Γ/2 — do policzenia z widma N_R (#1).
+  2. η_B (KOREKTA #6, scripts/leptogeneza_3flavour.py): skala TeV MARTWA — ε ≤ y²/(16π) (więc ε=0.5 wymaga y≈5, nie-perturbacyjnego) i η_B ∝ M₁; 3-flavour daje wzmocnienie O(10–100), ale NIE ratuje TeV: wymagane M₁ ≈ 10¹¹–10¹² GeV (skala pośrednia, bez sygnatury LHC). Wariant pośredniej skali możliwy (inna predykcja, do policzenia z widma N_R).
   3. a_4: KOREKTA #2 — anomalia Weyla NIE wymaga anulowania (fizyczna: a-theorem);
      SO(10) wolne od anomalii cechowania → 'problem' z §3 REMEDIA był nieporozumieniem.
-  4. SGWB GUT: SPÓJNA z LVK O4a (≥3.9× margines w paśmie 20–76.6 Hz) — OCZEKUJE (ET 2035, SNR 10³).
+  4. SGWB GUT (KOREKTA #7, scripts/sgwb_gut_dynamika.py): przejście GUT (T*≈1e16 GeV) pikuje przy ~1.9e11 Hz (GHz), Ω(100 Hz)≈1e-36 — NIEZMIERZALNE; '1e-9 @ 100 Hz' wymaga reformulacji (struny GUT Gμ~1e-7 → Ω~1e-9, NA GRANICY LVK, albo przejście T*~10⁷ GeV). Test 3.7 → TENSION.
   5. θ13: NIE ILOŚCIOWE — napięcie 20–25σ; 'flavon moduli' bez formuły (szkielet #3).
 ==============================================================================================
 ```
