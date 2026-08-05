@@ -428,8 +428,8 @@ ze strukturą §6, liczone jednorazowo) + 3 eksperymenty z MANIFEST-konfrontacji
 |---|---|---|
 | ✅ ZGODNE | 10 / 10 | $f_{NL}^{eq}=14.5$, $r=0.0125$, $n_s$, $\sin^2\theta_W=3/8$, $\tau_p$, $m_{\beta\beta}$, **a₄ (#2)**, **θ₁₃ (flavon z sieci, #3b)** |
 | ✓ POTWIERDZONE | 10 / 10 | $N_{gen}=3$, supresja $\ell=2$–$5$, $d_S:2\to4$, $\Omega_a h^2=0.12$, a-theorem |
-| ⏳ OCZEKUJE | 11 / 11 | SGWB LISA, HE-LHC Split-SUSY, axion 28 neV, $S_{Wald}$, $\varepsilon_{CP}$, gravitino, DECIGO, **η_B pośrednioskalowy (7.6)** |
-| 🟠 NA GRANICY | 5 / 4 | **SGWB struny (#7b)**, **m_gluino bazowo (#4)**, **IUPUI ($\alpha_5$ — działa teraz)**, LIV |
+| ⏳ OCZEKUJE | 12 / 12 | SGWB LISA, HE-LHC Split-SUSY, axion 28 neV, $S_{Wald}$, $\varepsilon_{CP}$, gravitino, DECIGO, **η_B pośrednioskalowy (7.6)**, **torsja α₅ (4.9, KOREKTA #9)** |
+| 🟠 NA GRANICY | 4 / 4 | **SGWB struny (#7b)**, **m_gluino bazowo (#4)**, LIV |
 | ⚠️ NAPIĘCIE | 4 / 4 | $\eta_B^{torsja}$ (7×), Yukawy, holografia 67% (×2 wiersze) |
 | ❌ WYKLUCZONE | 2 / 2 | BR(μ→eγ), **$\eta_B^{res}$ (#6: skala TeV martwa)** |
 
@@ -505,7 +505,7 @@ KOREKTA #6), `results/SGWB_GUT_2026.md` (KOREKTA #7), `results/SGWB_STRUNY_2026.
 `results/FLAVON_TH13_2026.md` (KOREKTA #3), `results/FLAVON_SIEC_2026.md` (KOREKTA #3b),
 `results/LEPTOGENEZA_POSREDNIA_2026.md` (KOREKTA #6b), `results/SEESAW_TEKSTURA_2026.md` (KOREKTA #6c),
 `results/SEESAW_3NR_2026.md` (KOREKTA #6d), `results/SEESAW_FAZY_2026.md` (KOREKTA #6e),
-`results/MBB_ROADMAP_2026.md` (KOREKTA #6f).
+`results/MBB_ROADMAP_2026.md` (KOREKTA #6f), `results/TORSJA_IUPUI_2026.md` (KOREKTA #9).
 
 ### Harmonogram aktualizacji „as data arrives" (P2)
 

@@ -322,13 +322,19 @@ TESTS = [
     ),
     dict(
         id="4.9", kategoria="średnie", krytycznosc="★★",
-        nazwa="Torsja jako 5. siła: α₅ ~ 1e-6 w IUPUI (running)",
-        pred="α₅ ~ 1e-6 na skali μm (V = −Gm₁m₂/r·(1+α₅e^(−r/λ₅)))",
-        eksperyment="IUPUI (running): czułość α₅ < 1e-6 @ μm; ACME IV: Δμ_e ~ 1e-18",
-        status=EDGE,
-        czemu="Predykcja (1e-6) leży DOKŁADNIE na granicy czułości IUPUI (1e-6) — eksperyment już "
-              "działa, wynik możliwy w każdej chwili; brak wykluczenia do tej pory",
-        uwagi="Z MANIFEST-konfrontacji: eksperyment #2 (IUPUI). Jedyny test torsji w toku.",
+        nazwa="Torsja jako 5. siła: α₅ = 1e-6 @ λ₅ = 1 mm — KOREKTA #9 (nie IUPUI!)",
+        pred="α₅ = 1e-6, λ₅ = 1 mm (module); V = −Gm₁m₂/r·(1+α₅e^(−r/λ₅))",
+        eksperyment="IUPUI = MEMS 30 nm–8 μm (α_max ~ 1e4-1e6 — NIE testuje); HUST/Eöt-Wash "
+              "(100 μm–1 mm): α_max ≈ 1e-4; HUST proj. 2022: ~5e-6 @ 300 μm; ACME IV: Δμ_e",
+        status=PENDING,
+        czemu="KOREKTA #9 (2026-08-05, scripts/torsja_iupui.py): IUPUI to mikroelektromechaniczny "
+              "oscylator torsyjny (λ = 30 nm–8 μm, Chen PRL 2016) — w tym zakresie α_max ~ 10⁴-10⁶, "
+              "więc α₅ = 1e-6 jest tam NIETESTOWALNA (margines ~10¹⁰-10¹²). Wcześniejszy werdykt "
+              "'NA GRANICY, wynik lada dzień' był BŁĘDNY. Predykcja @ 1 mm: margines ~100× vs "
+              "HUST-class (1e-4) — ZGODNA; testowalność wymaga ~10-100× poprawy torsion balance "
+              "w 100 μm–1 mm (HUST proj. 2022: 10× przy 300 μm, ~2030+)",
+        uwagi="Niespójność repo: λ₅ = 1 mm (module) vs 'μm' (manifest) — do ujednolicenia. "
+              "α₅ = 1e-6 jest ZAŁOŻONE, nie wyprowadzone (T²_rms = 0.196 nie daje 1e-6 wprost).",
     ),
     dict(
         id="4.10", kategoria="średnie", krytycznosc="★★",
@@ -838,10 +844,10 @@ def test_brak_globalnej_falsyfikacji_manifest():
 
 
 def test_nowe_wiersze_konfrontacji():
-    """Wiersze MANIFEST-konfrontacji: HE-LHC/DECIGO OCZEKUJE, IUPUI NA GRANICY."""
+    """Wiersze MANIFEST-konfrontacji: HE-LHC/DECIGO/IUPUI OCZEKUJE (KOREKTA #9)."""
     assert _status("3.9") == PENDING   # HE-LHC Split-SUSY
     assert _status("4.10") == PENDING  # DECIGO
-    assert _status("4.9") == EDGE      # IUPUI α₅ (running)
+    assert _status("4.9") == PENDING   # IUPUI α₅ (KOREKTA #9: IUPUI = MEMS 30nm-8μm, nie testuje)
 
 
 def test_wiersze_remedium_struktura():

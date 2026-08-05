@@ -42,13 +42,21 @@
 ## 2. IUPUI (running, 2025+) — test torsji
 
 ### Predykcja Spin(10)
-- **$\alpha_5\sim 10^{-6}$** na skali $\mu$m
+- **$\alpha_5\sim 10^{-6}$**, $\lambda_5 \sim 1$ mm (module)
 - Modyfikacja potencjału Newtona:
   $$V(r) = -\frac{Gm_1m_2}{r}\left(1 + \alpha_5 e^{-r/\lambda_5}\right)$$
 
-### Status
-- **Czułość IUPUI**: $\alpha_5 < 10^{-6}$ na skali $\mu$m
-- **Spin(10) prediction**: $\alpha_5 \sim 10^{-6}$ ✓ W ZASIĘGU
+### Status — KOREKTA #9 (2026-08-05, `scripts/torsja_iupui.py`)
+- **IUPUI to MIKROELEKTROMECHANICZNY OSCYLATOR TORSYJNY (MEMS)**: zakres $\lambda = 30$ nm – 8 $\mu$m
+  (Chen et al., PRL 2016) — w tym zakresie granice $\alpha$ są SŁABE ($|\alpha| < 1.4\times10^4$ @ 10 $\mu$m).
+- Wcześniejsze „czułość IUPUI $\alpha_5 < 10^{-6}$, W ZASIĘGU" było **BŁĘDNE**: $\alpha_5 = 10^{-6}$
+  jest tam 10–11 rzędów poniżej granic — **IUPUI NIE testuje tej predykcji**.
+- Relewantne: torsion balance **HUST/Eöt-Wash** (100 $\mu$m – 1 mm): $\alpha_{max} \approx 10^{-4}$;
+  predykcja $\alpha_5 = 10^{-6}$ @ 1 mm ma **margines ~100×** → **ZGODNA, status OCZEKUJE**.
+- Testowalność: wymaga ~10–100× poprawy czułości (HUST propozycja 2022: ~10× przy 300 $\mu$m,
+  $\alpha_{max} \sim 5\times10^{-6}$) → możliwa ~2030+.
+- Uwaga: $\alpha_5 = 10^{-6}$ jest **założone** (nie wyprowadzone z $T^2_{rms} = 0.196$ — żaden
+  kandydat $(T^2\varepsilon)^2$ itd. nie daje $10^{-6}$ wprost); wymaga mechanizmu z lagranżjanu.
 
 ### Sygnatura
 - Dodatkowa siła typu Yukawa

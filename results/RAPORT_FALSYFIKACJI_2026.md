@@ -192,12 +192,12 @@
       Uzasadnienie: 67% < 90% → niepełne; wymaga N=1e6 (remedium numeryczne, nie fizyczne)
       Uwagi:        Poprawia się przy większej sieci — test skalowania.
 
- [4.9] 🟠 Torsja jako 5. siła: α₅ ~ 1e-6 w IUPUI (running)
-      Predykcja:    α₅ ~ 1e-6 na skali μm (V = −Gm₁m₂/r·(1+α₅e^(−r/λ₅)))
-      Eksperyment:  IUPUI (running): czułość α₅ < 1e-6 @ μm; ACME IV: Δμ_e ~ 1e-18
-      Werdykt:      NA GRANICY
-      Uzasadnienie: Predykcja (1e-6) leży DOKŁADNIE na granicy czułości IUPUI (1e-6) — eksperyment już działa, wynik możliwy w każdej chwili; brak wykluczenia do tej pory
-      Uwagi:        Z MANIFEST-konfrontacji: eksperyment #2 (IUPUI). Jedyny test torsji w toku.
+ [4.9] ⏳ Torsja jako 5. siła: α₅ = 1e-6 @ λ₅ = 1 mm — KOREKTA #9 (nie IUPUI!)
+      Predykcja:    α₅ = 1e-6, λ₅ = 1 mm (module); V = −Gm₁m₂/r·(1+α₅e^(−r/λ₅))
+      Eksperyment:  IUPUI = MEMS 30 nm–8 μm (α_max ~ 1e4-1e6 — NIE testuje); HUST/Eöt-Wash (100 μm–1 mm): α_max ≈ 1e-4; HUST proj. 2022: ~5e-6 @ 300 μm; ACME IV: Δμ_e
+      Werdykt:      OCZEKUJE
+      Uzasadnienie: KOREKTA #9 (2026-08-05, scripts/torsja_iupui.py): IUPUI to mikroelektromechaniczny oscylator torsyjny (λ = 30 nm–8 μm, Chen PRL 2016) — w tym zakresie α_max ~ 10⁴-10⁶, więc α₅ = 1e-6 jest tam NIETESTOWALNA (margines ~10¹⁰-10¹²). Wcześniejszy werdykt 'NA GRANICY, wynik lada dzień' był BŁĘDNY. Predykcja @ 1 mm: margines ~100× vs HUST-class (1e-4) — ZGODNA; testowalność wymaga ~10-100× poprawy torsion balance w 100 μm–1 mm (HUST proj. 2022: 10× przy 300 μm, ~2030+)
+      Uwagi:        Niespójność repo: λ₅ = 1 mm (module) vs 'μm' (manifest) — do ujednolicenia. α₅ = 1e-6 jest ZAŁOŻONE, nie wyprowadzone (T²_rms = 0.196 nie daje 1e-6 wprost).
 
  [4.10] ⏳ DECIGO: f_NL^GW + SGWB (2040+)
       Predykcja:    SGWB Ω(0.1–10 Hz) ~ 1e-15–1e-14; f_NL^GW z bispektrum tensorów
@@ -381,8 +381,8 @@ Jak aktualizować test przy nowych danych:
   Liczba testowanych predykcji:     42
   ✅ ZGODNE      : 10
   ✓ POTWIERDZONE: 10
-  ⏳ OCZEKUJE    : 11
-  🟠 NA GRANICY  : 5
+  ⏳ OCZEKUJE    : 12
+  🟠 NA GRANICY  : 4
   ⚠️ NAPIĘCIE    : 4
   ❌ WYKLUCZONE  : 2
 
