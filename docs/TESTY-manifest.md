@@ -232,7 +232,10 @@
 | $\delta_{CP}$ | 197° | ~194° (T2K) |
 | Status | ⚠️ napięcie 5σ na θ₁₃ | wymaga flavon moduli |
 
-### 4.4. CMB circles w LiteBIRD (2030)
+> **Korekta (2026-08-05, weryfikacja ilościowa):** faktyczne napięcie to **20σ** (formuła
+> modelu $(\varepsilon_F\cos\Phi)^2 = 0.0078$) lub **25σ** (wartość 0.004 z tej tabeli),
+> przy $\sigma = 0.0007$ — nie 5σ. Remedium „flavon moduli" nie ma w repo żadnej formuły
+> ilościowej (sekcja 12, `scripts/weryfikacja_remediow.py`).
 
 | Parametr | Wartość |
 |---|---|
@@ -389,3 +392,70 @@ Jeśli 3-4 z 6 testów pozytywnych:
 **Wszystko w horyzoncie 2025-2040, w aktualnie działających lub planowanych detektorach.**
 
 **To jest NAJBARDZIEJ testowalny model ToE w historii fizyki.**
+
+---
+
+## 12. ZAUTOMATYZOWANY TEST FALSYFIKACJI (2026)
+
+**Skrypt:** `tests/test_falsyfikacji.py` — systematyczna, data-driven weryfikacja predykcji
+przeciw **aktualnym** granicom eksperymentalnym (stan: sierpień 2026), z pełną dokumentacją
+źródeł (Planck PR4 bispektrum 2025, MEG-II 2025, Super-K, ATLAS/CMS Run 2, LVK O4a).
+
+### Uruchomienie
+
+```bash
+python3 tests/test_falsyfikacji.py                          # raport w terminalu
+python3 tests/test_falsyfikacji.py --report results/RAPORT_FALSYFIKACJI_2026.md
+pytest tests/test_falsyfikacji.py -q                        # asercje jednostkowe
+```
+
+Test jest **zintegrowany z mega-konfrontacją** (`scripts/konfrontacja_dane_2026.py`, PANEL 5).
+
+### Werdykt (2026-08-05) — 41 wierszy testowych
+
+*41 wierszy = 38 elementów manifestu (wiersze 7.4/7.5 dublują sektory 3.6/4.8 dla zgodności
+ze strukturą §6, liczone jednorazowo) + 3 dodatkowe eksperymenty z MANIFEST-konfrontacji
+(HE-LHC 3.9, IUPUI 4.9, DECIGO 4.10). Unikalnych sektorów: 39.*
+
+| Status | Liczba | Przykłady |
+|---|---|---|
+| ✅ ZGODNE | 8 | $f_{NL}^{eq}=14.5$, $r=0.0125$, $n_s$, $\sin^2\theta_W=3/8$, $\tau_p$, $m_{\beta\beta}$ |
+| ✓ POTWIERDZONE | 10 | $N_{gen}=3$, supresja $\ell=2$–$5$, $d_S:2\to4$, $\Omega_a h^2=0.12$, a-theorem |
+| ⏳ OCZEKUJE | 11 | SGWB LISA, SGWB GUT, HE-LHC Split-SUSY, axion 28 neV, $S_{Wald}$, $\varepsilon_{CP}$, gravitino, DECIGO |
+| 🟠 NA GRANICY | 2 | **IUPUI ($\alpha_5 \sim 10^{-6}$ — eksperyment działa już teraz)**, LIV |
+| ⚠️ NAPIĘCIE | 4 | $\eta_B^{torsja}$ (7×), Yukawy, holografia 67% (×2 wiersze) |
+| ❌ WYKLUCZONE | 6 (5 sektorów) | BR(μ→eγ), m_gluino (bazowo), $\theta_{13}$, $\eta_B^{res}$, anomalia $a_4$ |
+
+### Kluczowe wnioski
+
+1. **Globalne kryteria obalenia §9.1 NIE są spełnione** — wszystkie 6 warunków dotyczy
+   przyszłych pomiarów (2030–2035) → model formalnie **niesfalsyfikowany**.
+2. **Wersja bazowa jest częściowo sfalsyfikowana przez dane 2025/2026** (5 sektorów):
+   - BR(μ→eγ) = 5×10⁻¹¹ vs limit MEG-II 1.5×10⁻¹³ (2025) → **~330× powyżej limitu**,
+   - m_gluino = 450 GeV vs LHC > 2.4 TeV → wykluczone,
+   - $\sin^2\theta_{13}$ = 0.0042–0.0078 vs 0.0220 → **20–25σ** (nie 5σ jak w §4.3!),
+   - naiwna leptogeneza $\eta_B = 1.4\times10^{-21}$ vs $6.1\times10^{-10}$ → za mało o ~11 rzędów,
+   - anomalia $a_4 = -6.23 \neq 0$ → niespójność bez dodatkowych multipletów.
+3. **Przetrwanie zależy od remediów** — z weryfikacji ilościowej (2026):
+   - **DZIAŁA** (ilościowo, bez dopasowania): Split-SUSY (unifikacja zachowana: $\sin^2\theta_W=0.3779$,
+     0.77% od 3/8 przy $M_{SUSY}=5$ TeV; $m_{\tilde{g}}=12.5$ TeV), LFV ($BR(\mu\to e\gamma)=8\times10^{-14}$
+     < limit 2025, detekcja w MEG-II 2026),
+   - **DOPASOWANE** (fit do wyniku, nie predykcja): $\eta_B$ (wymagany $F_{flavour}=4.3\times10^{11}$
+     — 7 rzędów poza typowym zakresem 10³–10⁴), anomalia $a_4$ (remedium „6 sektorów" wg samego
+     §3.5 nie działa; „125 multipletów" wymaga dobranego ad hoc $a_4^{(i)}=0.05$),
+   - **NIE ILOŚCIOWE**: $\theta_{13}$ — remedium „flavon moduli" istnieje tylko jako nazwa (brak formuły).
+4. **Korekta wcześniejszego werdyktu:** SGWB peak GUT ($\Omega\sim10^{-9}$ @ 100 Hz, gauss σ=30 Hz)
+   daje $\Omega(76.6\text{ Hz})=7.4\times10^{-10}$ — **3.9× poniżej** limitu LVK O4a
+   ($2.9\times10^{-9}$) → NIE jest „na granicy czułości", nie testowalna dziś;
+   ET (2035, czułość 10⁻¹²) da SNR 10³.
+
+Raporty wynikowe: `results/RAPORT_FALSYFIKACJI_2026.md`, `results/WERYFIKACJA_REMEDIOW_2026.md`.
+
+### Harmonogram aktualizacji „as data arrives" (P2)
+
+Test zawiera sekcję `HARMONOGRAM` (w `tests/test_falsyfikacji.py`) z terminami aktualizacji
+wierszy `TESTS[]` przy napływie danych: **MEG-II final 2026** (test 4.1), **LVK O4b/O5**
+(test 3.7 SGWB GUT), **DESI DR2 f_NL** (test 1.1), **Hyper-K 2027** (test 2.3), **HE-LHC**
+(test 3.9), **CASPEr/LEGEND 2028** (testy 2.1, 4.2), **LiteBIRD 2030** (testy 1.3, 3.1),
+**CMB-S4 2032** (test 1.1), **LISA/ET 2035** (testy 1.2, 3.7), **2040+** (testy 2.2, 2.3, 4.10).
+Status board: issues GitHub „Test falsyfikacji" (patrz repo).

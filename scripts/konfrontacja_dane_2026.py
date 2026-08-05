@@ -19,6 +19,7 @@ import sys
 import os
 
 sys.path.append(os.path.join(os.path.dirname(__file__), '../src'))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
 import numpy as np
 import time
@@ -88,8 +89,11 @@ def run_konfrontacje():
     print("   " + "-"*80)
     
     # M_GUT and Weinberg Angle
-    print(f"   {'Scale Unifikacji M_GUT':<26} | {f'{rge_res['M_GUT']:.2e} GeV':<20} | {'10^16 GeV (Standard)':<20} | {'UNIFIKACJA ✓✓✓':<18}")
-    print(f"   {'Weinberg Angle sin^2(theta)':<26} | {rge_res['sin2_theta_W_GUT']:<20.4f} | {'0.3750 (Theora 3/8)':<20} | {f'ZGODNE ({abs(rge_res['sin2_theta_W_GUT']-0.375)/0.375:.1%})':<18}")
+    mgut_str = f"{rge_res['M_GUT']:.2e} GeV"
+    print(f"   {'Scale Unifikacji M_GUT':<26} | {mgut_str:<20} | {'10^16 GeV (Standard)':<20} | {'UNIFIKACJA ✓✓✓':<18}")
+    sin2w = rge_res['sin2_theta_W_GUT']
+    zgodnosc_w = f"ZGODNE ({abs(sin2w - 0.375) / 0.375:.1%})"
+    print(f"   {'Weinberg Angle sin^2(theta)':<26} | {sin2w:<20.4f} | {'0.3750 (Theora 3/8)':<20} | {zgodnosc_w:<18}")
     
     # Decay protonu
     tau_p_bayes = bayes_res['tau_p']
@@ -150,7 +154,31 @@ def run_konfrontacje():
     print(f"   3. CMB-S4 (after 2035) will exclude f_NL^equil at a level below 5.0.")
     print(f"   4. New colliders (FCC/HE-LHC) will exclude Split-SUSY gluinos up to 15 TeV scale.")
     
-    print(f"\n   >>> STATUS TODAY (2026): MODEL IS 100% UNFALSIFIED AND PERFECTLY CONSISTENT WITH DATA <<<")
+    print(f"\n   >>> STATUS 2026 (wg zautomatyzowanego testu falsyfikacji) <<<")
+    print(f"   - Model NIE jest globalnie sfalsyfikowany: zadne z kryteriow obalenia (manifest §9.1) nie jest spelnione.")
+    print(f"   - ALE 5 unikalnych sektorow WERSJI BAZOWEJ jest wykluczonych przez dane 2025/2026:")
+    print(f"     BR(mu->e gamma)=5e-11 (MEG-II: <1.5e-13), m_gluino=450 GeV (LHC: >2.4 TeV),")
+    print(f"     sin2 theta_13 = 0.0042-0.0078 vs 0.022 (20-25 sigma, nie 5!),")
+    print(f"     leptogeneza naiwna eta_B=1.4e-21 (obserwacja 6.1e-10), anomalia a_4 = -6.23.")
+    print(f"   - Przetrwanie zalezy od remediow (Split-SUSY M_SUSY>4 TeV, flavour effects, dodatkowe multiplety);")
+    print(f"     weryfikacja ilosciowa (scripts/weryfikacja_remediow.py): Split-SUSY i LFV DZIALAJA,")
+    print(f"     eta_B i a_4 to DOPASOWANIE do wyniku, theta_13 bez formuly (NIE_ILOSCIOWE).")
+    print("="*80)
+
+    # =========================================================================
+    # PANEL 5: ZAUTOMATYZOWANY TEST FALSYFIKACJI (tests/test_falsyfikacji.py)
+    # =========================================================================
+    print("\n" + "="*80)
+    try:
+        from tests.test_falsyfikacji import skrocone_podsumowanie, TESTS
+        print(f" PANEL 5: ZAUTOMATYZOWANY TEST FALSYFIKACJI ({len(TESTS)} wierszy vs dane 2026)")
+        print("="*80)
+        print(skrocone_podsumowanie())
+    except Exception as exc:
+        print(" PANEL 5: ZAUTOMATYZOWANY TEST FALSYFIKACJI")
+        print("="*80)
+        print(f"   [nie mozna zaladowac testu falsyfikacji: {exc}]")
+        print("   Uruchom osobno: python3 tests/test_falsyfikacji.py")
     print("="*80)
 
 

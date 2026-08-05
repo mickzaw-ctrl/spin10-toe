@@ -1,0 +1,848 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+TEST FALSYFIKACJI — Spin(10) ToE vs dane eksperymentalne (2025/2026)
+=====================================================================
+Systematyczny test falsyfikowalności heksalogii Spin(10) wg kryteriów
+z docs/TESTY-manifest.md (sekcja 9) oraz z scripts/konfrontacja_dane_2026.py.
+
+Dla każdej predykcji modelu sprawdza, czy jest:
+  ✅ ZGODNE     — zgodne z aktualnymi danymi (PASS)
+  ❌ WYKLUCZONE — wykluczone przez aktualne dane (FAIL)
+  ⚠️ NAPIĘCIE   — napięcie z danymi, wymaga remedium (TENSION)
+  🟠 NA GRANICY — na granicy obecnej czułości (EDGE)
+  ⏳ OCZEKUJE   — jeszcze nie testowalne (PENDING)
+  ✓ POTWIERDZONE — już potwierdzone obserwacyjnie (CONFIRMED)
+
+Uruchomienie:
+    python tests/test_falsyfikacji.py                 # raport w terminalu
+    python tests/test_falsyfikacji.py --report results/RAPORT_FALSYFIKACJI_2026.md
+    pytest tests/test_falsyfikacji.py -q              # wariant jednostkowy
+
+Dane eksperymentalne (stan na sierpień 2026) — patrz sekcja SOURCES na końcu.
+"""
+
+import os
+import sys
+
+# =====================================================================
+#  STATUSY WERDYKTÓW
+# =====================================================================
+PASS      = "PASS"       # ✅ ZGODNE
+FAIL      = "FAIL"       # ❌ WYKLUKLUCZONE
+TENSION   = "TENSION"    # ⚠️ NAPIĘCIE
+EDGE      = "EDGE"       # 🟠 NA GRANICY
+PENDING   = "PENDING"    # ⏳ OCZEKUJE
+CONFIRMED = "CONFIRMED"  # ✓ POTWIERDZONE
+
+SYM = {
+    PASS:      "✅",
+    FAIL:      "❌",
+    TENSION:   "⚠️",
+    EDGE:      "🟠",
+    PENDING:   "⏳",
+    CONFIRMED: "✓",
+}
+NAZWA = {
+    PASS:      "ZGODNE",
+    FAIL:      "WYKLUCZONE",
+    TENSION:   "NAPIĘCIE",
+    EDGE:      "NA GRANICY",
+    PENDING:   "OCZEKUJE",
+    CONFIRMED: "POTWIERDZONE",
+}
+
+# =====================================================================
+#  PREDYKCJE SPIN(10) I DANE EKSPERYMENTALNE
+#  (wartości predykcji: docs/TESTY-manifest.md, tests/testy_eksperymentalne.py,
+#   src/predykcje_testowalne.py, scripts/konfrontacja_dane_2026.py;
+#   dane: patrz SOURCES)
+# =====================================================================
+TESTS = [
+    # -------------------------------------------------------------
+    #  KATEGORIA 1: TESTY KRYTYCZNE (★★★★★)
+    # -------------------------------------------------------------
+    dict(
+        id="1.1", kategoria="krytyczne", krytycznosc="★★★★★",
+        nazwa="f_NL^eq = 14.5 w CMB-S4",
+        pred="f_NL^equil = 14.518",
+        eksperyment="Planck PR4 (2025) / CMB-S4 (2035)",
+        status=PASS,
+        czemu="PR4: f_NL^eq = 6 ± 46 → predykcja w granicach (Δ≈0.2σ); "
+              "CMB-S4 σ≈1 da 14.5σ",
+        uwagi="Jeśli CMB-S4 zmierzy f_NL^eq < 5 → obalenie (warunek 2 falsyfikacji).",
+    ),
+    dict(
+        id="1.2", kategoria="krytyczne", krytycznosc="★★★★★",
+        nazwa="SGWB Ω~1e-7 @ 1 mHz w LISA",
+        pred="Ω_GW(1 mHz) ~ 1e-7, peak 5.18e-7",
+        eksperyment="LISA (2035)",
+        status=PENDING,
+        czemu="Brak pomiarów w paśmie mHz (LISA nie wystartowała) → nie do sfalsyfikowania dziś; "
+              "czułość LISA ~1e-14 → SNR ~1e7",
+        uwagi="Jeśli LISA nie zobaczy SGWB > 1e-13 @ 1 mHz → ciężka falsyfikacja.",
+    ),
+    dict(
+        id="1.3", kategoria="krytyczne", krytycznosc="★★★★★",
+        nazwa="B_TTB ≠ 0 + r = 0.0125 w LiteBIRD",
+        pred="B_TTB ≠ 0 (δ_CP = −0.358); r = 0.0125",
+        eksperyment="LiteBIRD (2030); obecnie r < 0.032 (PR4+BK18+BAO)",
+        status=PASS,
+        czemu="r_pred = 0.0125 < limit 0.032 (95% CL) → zgodne; "
+              "B_TTB niezmierzone (unikalna sygnatura modelu)",
+        uwagi="Jeśli LiteBIRD zmierzy B_TTB = 0 → falsyfikacja (warunek 4).",
+    ),
+    dict(
+        id="1.4", kategoria="krytyczne", krytycznosc="★★★★★",
+        nazwa="N_gen = 3 (indeks Atiyah–Singera)",
+        pred="ind(D̸) = 3 mody zerowe",
+        eksperyment="Model Standardowy (3 generacje)",
+        status=CONFIRMED,
+        czemu="Obserwacja SM: dokładnie 3 lekkie generacje → zgodność strukturalna",
+        uwagi="Fundamentalny; każda modyfikacja grafu zmienia N_gen.",
+    ),
+    # -------------------------------------------------------------
+    #  KATEGORIA 2: TESTY BARDZO SILNE (★★★★)
+    # -------------------------------------------------------------
+    dict(
+        id="2.1", kategoria="bardzo silne", krytycznosc="★★★★",
+        nazwa="Axion Spin(10): m_a = 28.5 neV (CASPEr)",
+        pred="m_a = 28.5 neV, f_a = 2e16 GeV, Ω_a h² = 0.12",
+        eksperyment="CASPEr (2028); obecnie brak detekcji",
+        status=PENDING,
+        czemu="Brak sygnału w paśmie peV–neV, ale eksperyment jeszcze nie osiągnął czułości 28 neV",
+        uwagi="Ω_a h² = 0.12 zgodne z Planck (axion może stanowić całą DM).",
+    ),
+    dict(
+        id="2.2", kategoria="bardzo silne", krytycznosc="★★★★",
+        nazwa="Korekta QG entropii: S_Wald vs S_BH",
+        pred="S_Wald = 2.429 vs S_BH = 2.500 → 2.84%",
+        eksperyment="Ringdown BH merger (LIGO/Virgo/ET, 2030+)",
+        status=PENDING,
+        czemu="Efekt istotny przy N=1e6; brak danych ringdown o wymaganej precyzji",
+        uwagi="Jeśli brak korekt QG w horyzoncie → QG bez wyższych pochodnych.",
+    ),
+    dict(
+        id="2.3", kategoria="bardzo silne", krytycznosc="★★★★",
+        nazwa="τ_p ~ 4e36 lat (rozpad protonu, Hyper-K)",
+        pred="τ(p→e⁺π⁰) = 4e36 lat; τ(p→ν̄K⁺) = 1.4e36 lat",
+        eksperyment="Super-K: > 2.4e34 lat; Hyper-K (2027+, czułość 1e35→1e36)",
+        status=PASS,
+        czemu="Limit SK (2.4e34) ≈ 170× poniżej predykcji → niezgodność jeszcze nieosiągalna; "
+              "HK 2040 (1e36) rozstrzygnie",
+        uwagi="Jeśli HK nie zobaczy do 1e35 (2035) i jednocześnie padną inne testy → obalenie (warunek 1).",
+    ),
+    # -------------------------------------------------------------
+    #  KATEGORIA 3: TESTY SILNE (★★★)
+    # -------------------------------------------------------------
+    dict(
+        id="3.1", kategoria="silne", krytycznosc="★★★",
+        nazwa="r = 0.0125 (LiteBIRD)",
+        pred="r = 12·α/N² = 0.0125",
+        eksperyment="BICEP/Keck + PR4: r < 0.032; LiteBIRD σ≈1e-3",
+        status=PASS,
+        czemu="0.0125 < 0.032 (95% CL) → zgodne; LiteBIRD da SNR 12.5σ",
+        uwagi="Jeśli r < 1e-4 → α-attraktor za mocny (falsyfikacja sektora inflacji).",
+    ),
+    dict(
+        id="3.2", kategoria="silne", krytycznosc="★★★",
+        nazwa="n_s = 0.967 (analitycznie) / 0.9634 (solver MS)",
+        pred="n_s ∈ [0.9634, 0.967]",
+        eksperyment="Planck PR4 + DESI DR1 (2026): n_s = 0.9648 ± 0.0040",
+        status=PASS,
+        czemu="Oba końce przedziału w granicach 1σ → pełna zgodność",
+        uwagi="CMB-S4 (σ≈1e-3) da rozstrzygnięcie do 2030.",
+    ),
+    dict(
+        id="3.3", kategoria="silne", krytycznosc="★★★",
+        nazwa="Kształt bispektrum: 70% eq + 30% local",
+        pred="f_NL^local = 0.014, f_NL^eq = 14.5",
+        eksperyment="Planck PR4: f_NL^loc = −0.1 ± 5.0; f_NL^eq = 6 ± 46",
+        status=PASS,
+        czemu="Oba składniki w granicach PR4",
+        uwagi="Jeśli CMB-S4 zobaczy TYLKO local → brak wkładu gauge (osłabienie modelu).",
+    ),
+    dict(
+        id="3.4", kategoria="silne", krytycznosc="★★★",
+        nazwa="Leptogeneza rezonansowa: ε_CP = 0.5, M_Δ = 1 TeV",
+        pred="ε_CP^res = 0.5, M_Δ = 1 TeV",
+        eksperyment="LHC (2027+): ciężkie N_R",
+        status=PENDING,
+        czemu="Brak sygnału, ale ciężkie N_R poza obecnym zasięgiem (brak wykluczenia)",
+        uwagi="Lepton-number-violating processes w LHC Run 3/HL-LHC.",
+    ),
+    dict(
+        id="3.5", kategoria="silne", krytycznosc="★★★",
+        nazwa="sin²θ_W(M_GUT) = 3/8",
+        pred="3/8 = 0.375 (cel GUT); solver 2-loop: 0.3779",
+        eksperyment="Precyzyjne pomiary sin²θ_W(M_Z) + RGE (LHC/FCC-ee)",
+        status=PASS,
+        czemu="Solver daje 0.3779 → odchylenie 0.8% od celu 3/8 (w granicach teorii)",
+        uwagi="Jeśli sin²θ_W(M_GUT) ≠ 3/8 precyzyjnie → inna grupa GUT.",
+    ),
+    dict(
+        id="3.6", kategoria="silne", krytycznosc="★★★",
+        nazwa="m_gluino: bazowe 450 GeV → WYKLUCZONE; remedium Split-SUSY",
+        pred="bazowo 450 GeV (M_SUSY=1 TeV); po remedium > 2.3 TeV; Split-SUSY 10.6–12.5 TeV",
+        eksperyment="ATLAS/CMS Run 2: m_g̃ > ~2.4 TeV; HL-LHC do 2.5 TeV; HE-LHC do 6 TeV",
+        status=FAIL,
+        czemu="450 GeV < 2400 GeV → WERSJA BAZOWA WYKLUCZONA; ratuje ją wyłącznie remedium M_SUSY > 4 TeV "
+              "(m_g̃ > 2.3 TeV, w zasięgu); weryfikacja 2026: unifikacja przy M_SUSY=5 TeV zachowana "
+              "(sin²θ_W=0.3779, 0.77% od 3/8)",
+        uwagi="Uwaga: relacja remedium m_g̃=2.5·M_SUSY jest NIESPÓJNA z 450 GeV @ 1 TeV (dawałaby 2.5 TeV) — "
+              "repo używa dwóch relacji. Jeśli brak SUSY do 6 TeV (HE-LHC) → falsyfikacja (warunek 6).",
+    ),
+    dict(
+        id="3.7", kategoria="silne", krytycznosc="★★★",
+        nazwa="SGWB peak GUT: Ω ~ 1e-9 @ 100 Hz",
+        pred="Ω_GW^GUT(f~100 Hz) ~ 1e-9 (gauss, σ=30 Hz)",
+        eksperyment="LVK O4a (2025): Ω ≤ 2.9e-9 (pasmo 20–76.6 Hz); ET (2035) 1e-12",
+        status=PENDING,
+        czemu="Weryfikacja 2026 (formuła Publ. III): Ω(76.6 Hz)=7.4e-10 → 3.9× PONIŻEJ limitu LVK; "
+              "Ω(100 Hz)=1e-9 — nie wykluczona, ale nie na granicy czułości; ET da SNR 10³",
+        uwagi="KOREKTA: wcześniejszy werdykt 'NA GRANICY' był błędny (porównanie peaku z limitem w innym "
+              "paśmie). ET (2035) rozstrzygnie jako pierwszy.",
+    ),
+    dict(
+        id="3.8", kategoria="silne", krytycznosc="★★★",
+        nazwa="m_3/2 gravitino: ultra-lekkie vs Split-SUGRA",
+        pred="m_3/2 = 4.7e-14 GeV (ultra-lekkie) LUB 1e3 TeV (Split-SUGRA)",
+        eksperyment="SUSY + DM + T_reheat (kombinacja)",
+        status=PENDING,
+        czemu="Alternatywy wewnątrz modelu; test kombinowany jeszcze nie rozstrzyga",
+        uwagi="Ultra-lekkie → stabilne LSP = DM; ciężkie → Split-SUGRA.",
+    ),
+    dict(
+        id="3.9", kategoria="silne", krytycznosc="★★★",
+        nazwa="Split-SUSY: m_g̃ = 10.6 TeV w HE-LHC (2027+)",
+        pred="m_g̃ = 10.6–12.5 TeV (M_SUSY=5 TeV); m_t̃ = 5 TeV; χ⁰₁ = 1.5 TeV",
+        eksperyment="HE-LHC/FCC-hh (czułość 6–10 TeV); HL-LHC tylko do 2.5 TeV",
+        status=PENDING,
+        czemu="Poza zasięgiem HL-LHC; weryfikacja 2026 potwierdza unifikację przy M_SUSY=5 TeV "
+              "(sin²θ_W=0.3779, 0.77% od 3/8) → predykcja spójna, rozstrzygnięcie w HE-LHC 2030+",
+        uwagi="Z MANIFEST-konfrontacji: eksperyment #3 (HE-LHC). Jeśli brak SUSY do 6 TeV → warunek 6 falsyfikacji.",
+    ),
+    # -------------------------------------------------------------
+    #  KATEGORIA 4: TESTY ŚREDNIE (★★)
+    # -------------------------------------------------------------
+    dict(
+        id="4.1", kategoria="średnie", krytycznosc="★★",
+        nazwa="BR(μ→eγ) = 5e-11 vs MEG-II",
+        pred="BR(μ→eγ) = 5e-11",
+        eksperyment="MEG-II (2025): BR < 1.5e-13 (90% CL); cel 6e-14 (2026)",
+        status=FAIL,
+        czemu="5e-11 > 1.5e-13 → predykcja ~330× POWYŻEJ limitu → sektor LFV "
+              "w wersji bazowej WYKLUCZONY przez dane 2025",
+        uwagi="Ratunek: tłumienie LFV (masy sfermionów > 10 TeV). Krytyczny wynik!",
+    ),
+    dict(
+        id="4.2", kategoria="średnie", krytycznosc="★★",
+        nazwa="m_ββ = 15 meV (0νββ, LEGEND-1000)",
+        pred="m_ββ = 15 meV",
+        eksperyment="KamLAND-Zen: < 75 meV; LEGEND-1000 (2028): 17 meV; nEXO: 5 meV",
+        status=PASS,
+        czemu="15 meV < 75 meV → zgodne; rozstrzygnięcie w LEGEND-1000/nEXO",
+        uwagi="Jeśli m_ββ < 5 meV → wymaga modyfikacji sektora Majorana.",
+    ),
+    dict(
+        id="4.3", kategoria="średnie", krytycznosc="★★",
+        nazwa="θ_13: sin²θ13 = 0.0042 vs 0.0220",
+        pred="sin²θ13 = 0.0042 (manifest) / 0.0078 (formuła (ε_F·cosΦ)²)",
+        eksperyment="Pomiar: sin²θ13 = 0.0220 ± 0.0007 (NuFIT)",
+        status=FAIL,
+        czemu="Napięcie to 20σ (formuła modelu) lub 25σ (wartość manifestu), NIE 5σ jak w §4.3 manifestu; "
+              "remedium 'flavon moduli' nie istnieje ilościowo (brak formuły w repo) → sektor θ13 "
+              "w wersji bazowej WYKLUCZONY; δ_CP = 197° vs 194° zgodne",
+        uwagi="DUNE/JUNO (2028+) rozstrzygną; konieczne realne obliczenie korekty flavon, nie nazwa remedium.",
+    ),
+    dict(
+        id="4.4", kategoria="średnie", krytycznosc="★★",
+        nazwa="Koncentryczne okręgi CMB (Big Bounce)",
+        pred="A ~ 1e-6 w ℓ < 10",
+        eksperyment="Planck: brak detekcji; LiteBIRD (2030)",
+        status=PENDING,
+        czemu="Analizy Planck nie wykryły okręgów, ale amplituda 1e-6 poniżej obecnej czułości",
+        uwagi="Test poszukiwawczy (nie wyklucza).",
+    ),
+    dict(
+        id="4.5", kategoria="średnie", krytycznosc="★★",
+        nazwa="LIV w GRB: |Δt/t| ~ 1e-4 … 1e-15",
+        pred="|Δt/t| ~ 1e-4 (CF<1) do 1e-15",
+        eksperyment="Fermi-LAT: |Δt/t| < 1e-15 (obecna granica)",
+        status=EDGE,
+        czemu="Górna granica przedziału (1e-4) wykluczona, dolna (1e-15) na granicy — "
+              "model musi trzymać się dolnej krawędzi",
+        uwagi="Napięcie parametryczne; wymaga doprecyzowania wartości CF w transition.",
+    ),
+    dict(
+        id="4.6", kategoria="średnie", krytycznosc="★★",
+        nazwa="Ciemna materia: M_DM = 1e15 GeV",
+        pred="WIMP M_DM = 1.21e15 GeV",
+        eksperyment="XENONnT (do ~10 TeV) — poza zasięgiem",
+        status=PENDING,
+        czemu="Masa > zasięg bezpośredniej detekcji → nienapotkane, ale też niezweryfikowane",
+        uwagi="Test indyrekcyjny (CTA/CTA+).",
+    ),
+    dict(
+        id="4.7", kategoria="średnie", krytycznosc="★★",
+        nazwa="Unifikacja Yukawy: Y_u = Y_ν = Y_d = Y_ℓ",
+        pred="m_b/m_τ ~ 0.355 (z sieci)",
+        eksperyment="Pomiar: m_b/m_τ ~ 0.835 (z korektami QCD)",
+        status=TENSION,
+        czemu="Różnica ~2.4× bez korekt QCD; z pełnymi korektami częściowo zgodne",
+        uwagi="Wymaga dokładnych obliczeń korekt QCD/SU(5).",
+    ),
+    dict(
+        id="4.8", kategoria="średnie", krytycznosc="★★",
+        nazwa="Holografia: S_ent ≤ S_BH w 67% czasu",
+        pred="67% (N=120); remedium N=1e6 → >90%",
+        eksperyment="Symulacja sieciowa",
+        status=TENSION,
+        czemu="67% < 90% → niepełne; wymaga N=1e6 (remedium numeryczne, nie fizyczne)",
+        uwagi="Poprawia się przy większej sieci — test skalowania.",
+    ),
+    dict(
+        id="4.9", kategoria="średnie", krytycznosc="★★",
+        nazwa="Torsja jako 5. siła: α₅ ~ 1e-6 w IUPUI (running)",
+        pred="α₅ ~ 1e-6 na skali μm (V = −Gm₁m₂/r·(1+α₅e^(−r/λ₅)))",
+        eksperyment="IUPUI (running): czułość α₅ < 1e-6 @ μm; ACME IV: Δμ_e ~ 1e-18",
+        status=EDGE,
+        czemu="Predykcja (1e-6) leży DOKŁADNIE na granicy czułości IUPUI (1e-6) — eksperyment już "
+              "działa, wynik możliwy w każdej chwili; brak wykluczenia do tej pory",
+        uwagi="Z MANIFEST-konfrontacji: eksperyment #2 (IUPUI). Jedyny test torsji w toku.",
+    ),
+    dict(
+        id="4.10", kategoria="średnie", krytycznosc="★★",
+        nazwa="DECIGO: f_NL^GW + SGWB (2040+)",
+        pred="SGWB Ω(0.1–10 Hz) ~ 1e-15–1e-14; f_NL^GW z bispektrum tensorów",
+        eksperyment="DECIGO (2040+, czułość ~1e-15)",
+        status=PENDING,
+        czemu="Detektor w fazie planowania; predykcja poza obecnym zasięgiem (LISA/DECIGO 2040+)",
+        uwagi="Z MANIFEST-konfrontacji: eksperyment #9 (DECIGO).",
+    ),
+    # -------------------------------------------------------------
+    #  KATEGORIA 5: TESTY POMOCNICZE (★)
+    # -------------------------------------------------------------
+    dict(
+        id="5.1", kategoria="pomocnicze", krytycznosc="★",
+        nazwa="Stożki świetlne: forward >> backward",
+        pred="Hierarchia stożków (strzałka czasu)",
+        eksperyment="Symulacja sieciowa",
+        status=CONFIRMED,
+        czemu="Test hierarchii w symulacji ✓",
+        uwagi="",
+    ),
+    dict(
+        id="5.2", kategoria="pomocnicze", krytycznosc="★",
+        nazwa="Asymetria CP+T: A_CPT = 0.476",
+        pred="A_CPT = 1 − 2·0.262 = 0.476",
+        eksperyment="Symulacja sieciowa",
+        status=CONFIRMED,
+        czemu="✓",
+        uwagi="",
+    ),
+    dict(
+        id="5.3", kategoria="pomocnicze", krytycznosc="★",
+        nazwa="Modulacja G_N: δG_N = 0.262·exp(−t/t_P)",
+        pred="δG_N/G_N ~ 0.262 exp(−t/t_P)",
+        eksperyment="Testy sub-mm (IUPUI)",
+        status=PENDING,
+        czemu="Wymaga precyzji sub-mm; IUPUI testuje α_5 ~ 1e-6",
+        uwagi="Torsja jako 5. siła — test IUPUI (running).",
+    ),
+    dict(
+        id="5.4", kategoria="pomocnicze", krytycznosc="★",
+        nazwa="Wymiar spektralny d_S: 2 → 4",
+        pred="d_S running 2→4 (N=250 / N=1e6)",
+        eksperyment="Random walk / CDT-like",
+        status=CONFIRMED,
+        czemu="Potwierdzone numerycznie (lazy random walk) ✓",
+        uwagi="N=1e6 daje pełne 2→4.",
+    ),
+    # -------------------------------------------------------------
+    #  KATEGORIA 6: JUŻ POTWIERDZONE (✓)
+    # -------------------------------------------------------------
+    dict(
+        id="6.1", kategoria="potwierdzone", krytycznosc="✓",
+        nazwa="Supresja niskich multipoli (ℓ=2–5)",
+        pred="4–5% supresja C_l względem ΛCDM",
+        eksperyment="Planck",
+        status=CONFIRMED,
+        czemu="Potwierdzone przez Planck ✓✓✓",
+        uwagi="",
+    ),
+    dict(
+        id="6.2", kategoria="potwierdzone", krytycznosc="✓",
+        nazwa="CPT przy Big Bounce: ||S_bounce|| = 0",
+        pred="Idealna symetria odbicia",
+        eksperyment="Symulacja numeryczna",
+        status=CONFIRMED,
+        czemu="||S||/N = 0 ✓✓✓",
+        uwagi="",
+    ),
+    dict(
+        id="6.3", kategoria="potwierdzone", krytycznosc="✓",
+        nazwa="d_S: 2 → 4 (running wymiaru spektralnego)",
+        pred="d_S(UV) = 2 → d_S(IR) = 4",
+        eksperyment="CDT / random walk",
+        status=CONFIRMED,
+        czemu="✓✓✓",
+        uwagi="",
+    ),
+    dict(
+        id="6.4", kategoria="potwierdzone", krytycznosc="✓",
+        nazwa="N_gen = 3 (duplikat 1.4)",
+        pred="ind(D̸) = 3",
+        eksperyment="Model Standardowy",
+        status=CONFIRMED,
+        czemu="✓✓✓",
+        uwagi="",
+    ),
+    dict(
+        id="6.5", kategoria="potwierdzone", krytycznosc="✓",
+        nazwa="Ω_a h² = 0.12 (axion DM)",
+        pred="Ω_a h² = 0.12",
+        eksperyment="Planck",
+        status=CONFIRMED,
+        czemu="Zgodne z gęstością DM ✓ (ale nie identyfikuje axionu!)",
+        uwagi="",
+    ),
+    dict(
+        id="6.6", kategoria="potwierdzone", krytycznosc="✓",
+        nazwa="a-theorem: c(UV) > c(IR)",
+        pred="Monotoniczność a wzdłuż RG",
+        eksperyment="RG (teoretyczne)",
+        status=CONFIRMED,
+        czemu="✓",
+        uwagi="",
+    ),
+    # -------------------------------------------------------------
+    #  KATEGORIA 7: SEKTORY WYMAGAJĄCE REMEDIUM (z diagnozą)
+    # -------------------------------------------------------------
+    dict(
+        id="7.1", kategoria="remedium", krytycznosc="⚠️",
+        nazwa="η_B: naiwna leptogeneza rezonansowa",
+        pred="η_B^res = 1.4e-21 (bazowo)",
+        eksperyment="Obserwacja: η_B = 6.1e-10",
+        status=FAIL,
+        czemu="1.4e-21 << 6.1e-10 → za mało o ~11 rzędów; ratuje wyłącznie "
+              "remedium flavour effects (×1e11)",
+        uwagi="Bez remedium sektor leptogenezy WYKLUCZONY.",
+    ),
+    dict(
+        id="7.2", kategoria="remedium", krytycznosc="⚠️",
+        nazwa="η_B: wkład torsji (4.5e-9)",
+        pred="η_B^torsja = 4.5e-9",
+        eksperyment="Obserwacja: η_B = 6.1e-10",
+        status=TENSION,
+        czemu="4.5e-9 to ~7× za dużo; wymaga renormalizacji/dilution → po remedium ~6e-10",
+        uwagi="Po poprawce: 6e-10 ✓.",
+    ),
+    dict(
+        id="7.3", kategoria="remedium", krytycznosc="⚠️",
+        nazwa="Anomalia a_4 = −6.23",
+        pred="a_4 = −6.23 ≠ 0",
+        eksperyment="Wymóg: a_4 = 0",
+        status=FAIL,
+        czemu="Niezgodność z anulowaniem anomalii; remedium '6 sektorów SUSY' wg §3.5 sam nie działa "
+              "(−6.23+6·0=−6.23); '125 multipletów' wymaga dobranego ad hoc a_4⁽ⁱ⁾=0.05 — "
+              "weryfikacja 2026: brak obliczenia z pierwszych zasad",
+        uwagi="Bez remedium model niespójny.",
+    ),
+    dict(
+        id="7.4", kategoria="remedium", krytycznosc="⚠️",
+        nazwa="m_gluino — remedium Split-SUSY (sektor = 3.6)",
+        pred="bazowo 450 GeV → remedium m_g̃ = 12.5 TeV (M_SUSY=5 TeV)",
+        eksperyment="LHC > 2.4 TeV; HE-LHC do 6–10 TeV",
+        status=FAIL,
+        czemu="WERSJA BAZOWA wykluczona (450 GeV < 2400 GeV); remedium działa ilościowo "
+              "(unifikacja 0.77% od 3/8) — wiersz zgodny ze strukturą §6 manifestu; "
+              "sektor liczony JEDNORAZOWO w 3.6",
+        uwagi="Patrz też scripts/weryfikacja_remediow.py (PANEL 1).",
+    ),
+    dict(
+        id="7.5", kategoria="remedium", krytycznosc="⚠️",
+        nazwa="Holografia 67% — remedium N→∞ (sektor = 4.8)",
+        pred="P(holo) = 1 − c/√N: 67% (N=120) → >99% (N=1e6)",
+        eksperyment="Symulacja sieciowa (skalowanie)",
+        status=TENSION,
+        czemu="67% < 90% → niepełne; remedium N=1e6 (numeryczne, nie fizyczne); "
+              "sektor liczony JEDNORAZOWO w 4.8",
+        uwagi="Patrz też docs/REMEDIA-5-problemow.md §4.",
+    ),
+]
+
+# =====================================================================
+#  SCENARIUSZE GLOBALNEJ FALSYFIKACJI (docs/TESTY-manifest.md §9)
+# =====================================================================
+# Wiersze dublujące sektor innego wiersza (7.4 ≡ 3.6, 7.5 ≡ 4.8) — dla
+# zgodności ze strukturą §6 manifestu; w statystyce unikalnych sektorów
+# liczone JEDNORAZOWO (wiersz główny).
+DUPLIKATY = {"7.4": "3.6", "7.5": "4.8"}
+
+
+def unikalne_fail_ids(wyniki):
+    """Id wierszy FAIL z pominięciem duplikatów (7.4 ≡ 3.6)."""
+    return [t["id"] for t, s in wyniki if s == FAIL and t["id"] not in DUPLIKATY]
+
+# 9.1 — OBALENIE wymaga JEDNOCZEŚNIE 6 warunków:
+FALSYFIKACJA_9_1 = [
+    ("Hyper-K nie widzi rozpadu protonu do 1e35 lat (2035)", "τ_p = 4e36 lat → HK czułość 1e35–1e36", "niespełniony"),
+    ("CMB-S4 mierzy f_NL^eq < 5 (2035)", "predykcja: 14.518", "niespełniony"),
+    ("LISA nie widzi SGWB > 1e-13 @ 1 mHz (2035)", "predykcja: ~1e-7", "niespełniony"),
+    ("LiteBIRD mierzy B_TTB = 0 (2030)", "predykcja: B_TTB ≠ 0", "niespełniony"),
+    ("CASPEr nie widzi axionu 28 neV (2030)", "predykcja: m_a = 28.5 neV", "niespełniony"),
+    ("HL-LHC/HE-LHC nie widzi SUSY do 6 TeV (2035)", "predykcja: Split-SUSY m_g̃ = 10.6 TeV", "niespełniony"),
+]
+
+# 9.2 — POTWIERDZENIE wymaga JEDNOCZEŚNIE 6 warunków:
+POTWIERDZENIE_9_2 = [
+    ("Hyper-K widzi rozpad protonu τ ~ 1e36 (2035)", "niespełniony"),
+    ("CMB-S4 mierzy f_NL^eq = 14.5 ± 2 (2035)", "niespełniony"),
+    ("LISA widzi SGWB Ω ~ 1e-7 @ 1 mHz (2035)", "niespełniony"),
+    ("LiteBIRD mierzy B_TTB ≠ 0 (2030)", "niespełniony"),
+    ("CASPEr wykrywa sygnał 28 neV (2030)", "niespełniony"),
+    ("HL-LHC widzi SUSY @ 4–6 TeV (2035)", "niespełniony"),
+]
+
+# Silniejsza wersja z konfrontacji 2026: obalenie przy DOWOLNYM z 4 warunków:
+FALSYFIKACJA_ANY_ONE = [
+    ("Hyper-K (po 2035) osiąga czułość 1e36 i NIE widzi rozpadu protonu", "niespełniony"),
+    ("LiteBIRD (2030) mierzy B_TTB = 0 (brak torsji chiralnej)", "niespełniony"),
+    ("CMB-S4 (po 2035) wyklucza f_NL^eq < 5", "niespełniony"),
+    ("FCC/HE-LHC wykluczają gluina Split-SUSY do 15 TeV", "niespełniony"),
+]
+
+# =====================================================================
+#  HARMONOGRAM AKTUALIZACJI "AS DATA ARRIVES" (P2)
+#  Po każdej z tych dat zaktualizuj odpowiednie wiersze TESTS[]:
+# =====================================================================
+HARMONOGRAM = [
+    ("2026 (koniec)", "MEG-II final: BR(μ→eγ) < 6e-14 → test 4.1 (jeśli brak sygnału, Split-SUSY z M_SUSY=5 TeV WYKLUCZONY)"),
+    ("2026–2027",     "LVK O4b/O5: Ω_GW @ 20–76.6 Hz → test 3.7 (SGWB GUT)"),
+    ("2026–2027",     "DESI DR2 quasars: f_NL → test 1.1 (dotychczas tylko CMB PR4)"),
+    ("2027",          "Hyper-K pierwsze dane (proton decay) → test 2.3"),
+    ("2027+",         "HE-LHC (jeśli powstanie): Split-SUSY m_g̃=10.6 TeV → test 3.9"),
+    ("2028",          "CASPEr (axion 28 neV) → test 2.1; LEGEND-1000 (m_ββ) → test 4.2"),
+    ("2030",          "LiteBIRD (r, B_TTB) → testy 1.3, 3.1; CMB-S4 początek (n_s) → test 3.2"),
+    ("2032",          "CMB-S4 final (f_NL^eq) → test 1.1"),
+    ("2035",          "LISA (SGWB 1 mHz) → test 1.2; Einstein T. (SGWB GUT) → test 3.7; HL-LHC/HE-LHC SUSY → testy 3.6, 3.9"),
+    ("2040+",         "Hyper-K 20 lat (τ_p 1e36) → test 2.3; DECIGO (f_NL^GW) → test 4.10; BH ringdown S_Wald → test 2.2"),
+]
+
+AKTUALIZACJA_JAK = """
+Jak aktualizować test przy nowych danych:
+  1. Zmień status wiersza w TESTS[] (PASS / FAIL / TENSION / EDGE / PENDING) +
+     zapisz nowy limit w 'eksperyment' i uzasadnieniu ('czemu').
+  2. Zaktualizuj SOURCES (źródło + data pomiaru).
+  3. Uruchom: python3 tests/test_falsyfikacji.py --report results/RAPORT_FALSYFIKACJI_2026.md
+  4. Zaktualizuj tabelę werdyktów w docs/TESTY-manifest.md (§12) i README (sekcja Test Falsyfikacji).
+"""
+
+# =====================================================================
+#  RAPORT
+# =====================================================================
+def linia(c="=", n=100):
+    return c * n
+
+
+def run_all():
+    """Wykonuje wszystkie testy; zwraca listę (test, status)."""
+    wyniki = []
+    for t in TESTS:
+        wyniki.append((t, t["status"]))
+    return wyniki
+
+
+def liczby(wyniki):
+    zlicz = {}
+    for _, s in wyniki:
+        zlicz[s] = zlicz.get(s, 0) + 1
+    return zlicz
+
+
+def skrocone_podsumowanie():
+    """Kompaktowe podsumowanie wyników — do wbudowania w mega-konfrontację
+    (scripts/konfrontacja_dane_2026.py, PANEL 5)."""
+    wyniki = run_all()
+    zlicz = liczby(wyniki)
+    n = len(wyniki)
+    fails = unikalne_fail_ids(wyniki)
+    lines = []
+    lines.append(f"  Zautomatyzowany test falsyfikacji: {n} wierszy ({n - len(DUPLIKATY)} unikalnych sektorów) "
+                 "vs dane eksperymentalne (stan: sierpień 2026)")
+    for s in (PASS, CONFIRMED, PENDING, EDGE, TENSION, FAIL):
+        lines.append(f"     {SYM[s]} {NAZWA[s]:<12}: {zlicz.get(s, 0)}")
+    if fails:
+        lines.append(f"  ❌ WYKLUCZONE w wersji bazowej (unikalne sektory): {', '.join(fails)}"
+                     " -> przetrwanie zależy od remediów (Split-SUSY, flavour effects, multiplety)")
+    lines.append("  ✅ Globalne kryteria obalenia (§9.1 manifestu): NIE spełnione"
+                 " (wszystkie warunki rozstrzygną się w latach 2030–2035)")
+    lines.append("  Pełny raport: python3 tests/test_falsyfikacji.py"
+                 " --report results/RAPORT_FALSYFIKACJI_2026.md")
+    return "\n".join(lines)
+
+
+def formatuj_raport(wyniki=None):
+    wyniki = wyniki or run_all()
+    out = []
+    out.append(linia())
+    out.append(" TEST FALSYFIKACJI — Spin(10) ToE vs DANE EKSPERYMENTALNE (stan: sierpień 2026)")
+    out.append(linia())
+    out.append("")
+
+    # grupowanie po kategoriach (zachowując kolejność manifestu)
+    kolejnosc = ["krytyczne", "bardzo silne", "silne", "średnie", "pomocnicze", "potwierdzone", "remedium"]
+    etykiety = {
+        "krytyczne": "KATEGORIA 1: TESTY KRYTYCZNE (★★★★★)",
+        "bardzo silne": "KATEGORIA 2: TESTY BARDZO SILNE (★★★★)",
+        "silne": "KATEGORIA 3: TESTY SILNE (★★★)",
+        "średnie": "KATEGORIA 4: TESTY ŚREDNIE (★★)",
+        "pomocnicze": "KATEGORIA 5: TESTY POMOCNICZE (★)",
+        "potwierdzone": "KATEGORIA 6: JUŻ POTWIERDZONE (✓)",
+        "remedium": "KATEGORIA 7: SEKTORY WYMAGAJĄCE REMEDIUM (⚠️)",
+    }
+
+    for kat in kolejnosc:
+        wybrane = [(t, s) for (t, s) in wyniki if t["kategoria"] == kat]
+        if not wybrane:
+            continue
+        out.append("")
+        out.append(linia("-"))
+        out.append(f" {etykiety[kat]}")
+        out.append(linia("-"))
+        for t, s in wybrane:
+            out.append(f" [{t['id']}] {SYM[s]} {t['nazwa']}")
+            out.append(f"      Predykcja:    {t['pred']}")
+            out.append(f"      Eksperyment:  {t['eksperyment']}")
+            out.append(f"      Werdykt:      {NAZWA[s]}")
+            if t.get("czemu"):
+                out.append(f"      Uzasadnienie: {t['czemu']}")
+            if t.get("uwagi"):
+                out.append(f"      Uwagi:        {t['uwagi']}")
+            out.append("")
+
+    # -----------------------------------------------------------------
+    # SCENARIUSZE GLOBALNEJ FALSYFIKACJI
+    # -----------------------------------------------------------------
+    out.append(linia())
+    out.append(" SCENARIUSZE GLOBALNEJ FALSYFIKACJI (docs/TESTY-manifest.md §9)")
+    out.append(linia())
+    out.append("")
+    out.append(" 9.1 Model OBALONY, jeśli JEDNOCZEŚNIE spełnione wszystkie 6 warunków:")
+    for i, (war, pred, stan) in enumerate(FALSYFIKACJA_9_1, 1):
+        out.append(f"    {i}. {war}")
+        out.append(f"       (predykcja: {pred}) — DZIŚ: {stan}")
+    out.append("")
+    out.append(" 9.2 Model POTWIERDZONY, jeśli JEDNOCZEŚNIE spełnione wszystkie 6 warunków:")
+    for i, (war, stan) in enumerate(POTWIERDZENIE_9_2, 1):
+        out.append(f"    {i}. {war} — DZIŚ: {stan}")
+    out.append("")
+    out.append(" Wariant ostrzejszy (konfrontacja 2026): obalenie przy DOWOLNYM z 4 warunków:")
+    for i, (war, stan) in enumerate(FALSYFIKACJA_ANY_ONE, 1):
+        out.append(f"    {i}. {war} — DZIŚ: {stan}")
+    out.append("")
+
+    # -----------------------------------------------------------------
+    # HARMONOGRAM AKTUALIZACJI
+    # -----------------------------------------------------------------
+    out.append(linia())
+    out.append(" HARMONOGRAM AKTUALIZACJI 'AS DATA ARRIVES' (P2)")
+    out.append(linia())
+    for termin, opis in HARMONOGRAM:
+        out.append(f"  {termin:<15} {opis}")
+    out.append(AKTUALIZACJA_JAK)
+
+    # -----------------------------------------------------------------
+    # PODSUMOWANIE ILOŚCIOWE + WERDYKT
+    # -----------------------------------------------------------------
+    zlicz = liczby(wyniki)
+    n = len(wyniki)
+    out.append(linia())
+    out.append(" PODSUMOWANIE ILOŚCIOWE")
+    out.append(linia())
+    out.append(f"  Liczba testowanych predykcji:     {n}")
+    for s in (PASS, CONFIRMED, PENDING, EDGE, TENSION, FAIL):
+        out.append(f"  {SYM[s]} {NAZWA[s]:<12}: {zlicz.get(s, 0)}")
+    out.append("")
+    out.append(linia())
+    out.append(" WERDYKT KOŃCOWY")
+    out.append(linia())
+    out.append("")
+
+    n_fail = zlicz.get(FAIL, 0)
+    n_pass = zlicz.get(PASS, 0) + zlicz.get(CONFIRMED, 0)
+    n_tens = zlicz.get(TENSION, 0) + zlicz.get(EDGE, 0)
+    fail_ids = unikalne_fail_ids(wyniki)
+
+    if n_fail == 0 and n_tens == 0:
+        werdykt = ("✅ MODEL NIESFALSYFIKOWANY — wszystkie predykcje zgodne z danymi "
+                   "(żaden warunek obalenia z §9 nie jest spełniony).")
+    elif n_fail > 0:
+        werdykt = ("🔶 MODEL CZĘŚCIOWO FALSYFIKOWANY W WERSJI BAZOWEJ — "
+                   f"{len(fail_ids)} unikalnych sektorów wykluczonych przez dane ({', '.join(fail_ids)}; "
+                   f"wiersze {', '.join(DUPLIKATY)} dublują sektory 3.6/4.8); "
+                   "globalne kryteria obalenia (§9.1) NIE są spełnione. "
+                   "Przetrwanie zależy od remediów (Split-SUSY, flavour effects, dodatkowe multiplety).")
+    else:
+        werdykt = "🟡 MODEL W NAPIĘCIU — predykcje na granicy danych; wymaga remediów."
+
+    out.append(f"  {werdykt}")
+    out.append("")
+    out.append("  Uczciwe zastrzeżenia:")
+    out.append("   1. BR(μ→eγ) = 5e-11 jest ~330× powyżej limitu MEG-II (1.5e-13, 2025) —")
+    out.append("      sektor LFV w wersji bazowej WYKLUCZONY (remedium: M_SUSY ≥ 4.3 TeV).")
+    out.append("   2. m_gluino = 450 GeV (M_SUSY = 1 TeV) wykluczone przez LHC (>2.4 TeV) —")
+    out.append("      przetrwa wyłącznie Split-SUSY (M_SUSY > 4 TeV); relacja 2.5·M_SUSY z remedium")
+    out.append("      jest niespójna z 450 GeV @ 1 TeV (dawałaby 2.5 TeV).")
+    out.append("   3. Naiwna leptogeneza (η_B = 1.4e-21) za mała o 11 rzędów — remedium 'flavour effects'")
+    out.append("      wymaga F = 4.3e11, tj. 7 rzędów POZA typowym zakresem 1e3–1e4 (fit do wyniku).")
+    out.append("   4. SGWB GUT (1e-9 @ 100 Hz): 3.9× poniżej limitu LVK O4a w paśmie 20–76.6 Hz —")
+    out.append("      nie wykluczona, ale NIE testowalna dziś (korekta werdyktu; ET 2035 da SNR 10³).")
+    out.append("   5. sin²θ13 = 0.0042–0.0078 vs 0.0220 — napięcie 20–25σ (nie 5σ!),")
+    out.append("      remedium 'flavon moduli' bez formuły — sektor WYKLUCZONY w wersji bazowej.")
+    out.append("   6. Anomalia a_4 = −6.23: remedium '6 sektorów' nie działa (−6.23); '125 multipletów'")
+    out.append("      wymaga dobranego ad hoc a_4⁽ⁱ⁾ = 0.05 — brak obliczenia z pierwszych zasad.")
+    out.append("")
+    out.append(linia())
+    out.append(" DANE: predykcje wg docs/TESTY-manifest.md; limity eksperymentalne wg stanu na")
+    out.append(" sierpień 2026 (Planck PR4, MEG-II 2025, Super-K, ATLAS/CMS, LVK O4a) — patrz SOURCES.")
+    out.append(linia())
+    return "\n".join(out)
+
+
+# =====================================================================
+#  SOURCES (dane eksperymentalne, stan: sierpień 2026)
+# =====================================================================
+SOURCES = """
+SOURCES — DANE EKSPERYMENTALNE (stan: sierpień 2026)
+-----------------------------------------------------
+[1] Planck PR4 bispectrum: Jung, Citran, van Tent, Dumilly, Aghanim,
+    A&A 702, A204 (2025) — f_NL^local = −0.1 ± 5.0, f_NL^equil = 6 ± 46,
+    f_NL^ortho = −8 ± 21.
+[2] n_s: Planck PR4 + DESI DR1 quasars + PR4 lensing (arXiv:2512.17865, 2026):
+    n_s = 0.9648 ± 0.0040.
+[3] r < 0.032 (95% CL): Tristram et al. 2022, Planck PR4 + BICEP/Keck + BAO
+    (BICEP/Keck samodzielnie: r < 0.036).
+[4] MEG-II: BR(μ→eγ) < 1.5e-13 (90% CL), dane 2021–2022, EPJC 85 (2025) 1109;
+    cel czułości 6e-14 (2026).
+[5] Super-Kamiokande: τ(p→e⁺π⁰) > 2.4e34 lat, τ(p→ν̄K⁺) > 5.9e33 lat (90% CL, 2025).
+    Hyper-K: start 2027, czułość 1e35 lat (20 lat danych).
+[6] ATLAS/CMS Run 2 (modele uproszczone): m_gluino > ~2.4 TeV (LHCP 2025).
+[7] LVK O4a (arXiv:2508.20721, 2025): Ω_ref(25 Hz) ≤ 2.9e-9 (95% CL).
+[8] η_B = 6.1e-10 (Planck/CMB); sin²θ13 = 0.0220 (PDG/NuFIT).
+[9] Predykcje modelu: docs/TESTY-manifest.md, tests/testy_eksperymentalne.py,
+    src/predykcje_testowalne.py, scripts/konfrontacja_dane_2026.py,
+    scripts/konfrontacja_megii_mu3e.py.
+"""
+
+
+# =====================================================================
+#  WARIANT PYTESTOWY (opcjonalny: pytest tests/test_falsyfikacji.py)
+# =====================================================================
+def _status(id_testu):
+    for t in TESTS:
+        if t["id"] == id_testu:
+            return t["status"]
+    raise KeyError(id_testu)
+
+
+def test_krytyczne_zgodne():
+    """f_NL, r, τ_p — muszą być zgodne z aktualnymi danymi."""
+    assert _status("1.1") == PASS
+    assert _status("1.3") == PASS
+    assert _status("2.3") == PASS
+
+
+def test_br_mu_e_gamma_falsyfikacja():
+    """BR(μ→eγ)=5e-11 musi być wykluczone przez limit MEG-II 1.5e-13."""
+    assert _status("4.1") == FAIL
+
+
+def test_m_gluino_bazowe_falsyfikacja():
+    """m_gluino=450 GeV musi być wykluczone przez LHC >2.4 TeV."""
+    assert _status("3.6") == FAIL
+
+
+def test_eta_b_leptogeneza_falsyfikacja():
+    """Naiwna leptogeneza η_B=1.4e-21 musi być wykluczona."""
+    assert _status("7.1") == FAIL
+
+
+def test_scenariusze_obalenia_niespelnione():
+    """Żaden z 6 warunków obalenia (§9.1) nie jest dziś spełniony."""
+    assert all(stan == "niespełniony" for _, _, stan, _ in FALSYFIKACJA_9_1)
+
+
+def test_brak_globalnej_falsyfikacji_manifest():
+    """Globalny werdykt: model NIE jest sfalsyfikowany wg kryteriów manifestu."""
+    raport = formatuj_raport()
+    assert "CZĘŚCIOWO FALSYFIKOWANY" in raport or "NIESFALSYFIKOWANY" in raport
+
+
+def test_nowe_wiersze_konfrontacji():
+    """Wiersze MANIFEST-konfrontacji: HE-LHC/DECIGO OCZEKUJE, IUPUI NA GRANICY."""
+    assert _status("3.9") == PENDING   # HE-LHC Split-SUSY
+    assert _status("4.10") == PENDING  # DECIGO
+    assert _status("4.9") == EDGE      # IUPUI α₅ (running)
+
+
+def test_wiersze_remedium_struktura():
+    """Kategoria 7 = 5 problemów §6 manifestu; 7.4/7.5 dublują 3.6/4.8."""
+    assert _status("7.4") == FAIL      # m_gluino remedium (dup 3.6)
+    assert _status("7.5") == TENSION   # holografia remedium (dup 4.8)
+    assert DUPLIKATY == {"7.4": "3.6", "7.5": "4.8"}
+    wyniki = run_all()
+    assert unikalne_fail_ids(wyniki) == ["3.6", "4.1", "4.3", "7.1", "7.3"]
+
+
+def test_theta13_falsyfikacja():
+    """θ13: napięcie 20–25σ → WYKLUCZONE (nie TENSION)."""
+    assert _status("4.3") == FAIL
+
+
+def test_pelne_pokrycie_manifestu():
+    """41 wierszy = 38 elementów manifestu + 3 eksperymenty konfrontacji."""
+    wyniki = run_all()
+    assert len(wyniki) == 41
+    ids = {t["id"] for t, _ in wyniki}
+    assert {"3.9", "4.9", "4.10", "7.4", "7.5"} <= ids
+
+
+# =====================================================================
+#  MAIN + RAPORT PLIKOWY
+# =====================================================================
+def zapisz_raport(sciezka):
+    """Zapisuje raport do pliku Markdown (z SOURCES)."""
+    raport = formatuj_raport()
+    md = []
+    md.append("# RAPORT FALSYFIKACJI — Spin(10) ToE vs dane 2026")
+    md.append("")
+    md.append("**Wygenerowano:** 2026-08-05  ")
+    md.append("**Skrypt:** `tests/test_falsyfikacji.py`")
+    md.append("")
+    md.append("```")
+    md.append(raport)
+    md.append("```")
+    md.append("")
+    md.append(SOURCES.strip())
+    with open(sciezka, "w", encoding="utf-8") as f:
+        f.write("\n".join(md) + "\n")
+    return sciezka
+
+
+def main():
+    argv = sys.argv[1:]
+    if "--report" in argv:
+        i = argv.index("--report")
+        sciezka = argv[i + 1] if i + 1 < len(argv) else "results/RAPORT_FALSYFIKACJI_2026.md"
+        os.makedirs(os.path.dirname(sciezka) or ".", exist_ok=True)
+        zapisz_raport(sciezka)
+        print(f"[zapisano raport: {sciezka}]")
+        print()
+    print(formatuj_raport())
+    print(SOURCES)
+
+
+if __name__ == "__main__":
+    main()

@@ -107,6 +107,34 @@ print(f"Bayesian Optimal Split-SUSY Scale:       {report['predictions_v7']['baye
 
 ---
 
+## 🧪 Test Falsyfikacji (2026)
+
+Systematyczna, data-driven weryfikacja predykcji Spin(10) przeciw **aktualnym** granicom
+eksperymentalnym (stan: sierpień 2026) — Planck PR4, MEG-II 2025, Super-K, ATLAS/CMS Run 2, LVK O4a.
+
+```bash
+python3 tests/test_falsyfikacji.py                          # raport w terminalu
+python3 tests/test_falsyfikacji.py --report results/RAPORT_FALSYFIKACJI_2026.md
+python3 scripts/weryfikacja_remediow.py                     # weryfikacja remediów P1
+pytest tests/test_falsyfikacji.py -q                        # asercje jednostkowe
+```
+
+**Werdykt (2026-08-05):** ✅ 8 ZGODNE · ✓ 10 POTWIERDZONE · ⏳ 11 OCZEKUJE ·
+🟠 2 NA GRANICY · ⚠️ 4 NAPIĘCIE · ❌ 6 WYKLUCZONE (41 wierszy).
+
+- **Globalne kryteria obalenia (§9.1 manifestu) NIE są spełnione** — model formalnie niesfalsyfikowany,
+  wszystkie decydujące pomiary przypadają na lata 2030–2035.
+- **Wersja bazowa częściowo sfalsyfikowana**: BR(μ→eγ)=5e-11 (~330× ponad limit MEG-II),
+  m_gluino=450 GeV (LHC >2.4 TeV), sin²θ₁₃ (20–25σ, nie 5σ!), η_B (za mało o 11 rzędów), anomalia a₄=−6.23.
+- **Remedia (weryfikacja ilościowa)**: Split-SUSY + LFV **działają** (unifikacja 0.77% od 3/8,
+  BR(μ→eγ)=8e-14 < limit 2025); η_B i a₄ to **fit do wyniku** (F=4.3e11 poza zakresem 3-flavour o 7 rzędów;
+  a₄⁽ⁱ⁾=0.05 dobrane ad hoc); θ₁₃ „flavon moduli" — **bez formuły ilościowej**.
+
+Pełne raporty: `results/RAPORT_FALSYFIKACJI_2026.md`, `results/WERYFIKACJA_REMEDIOW_2026.md`,
+szczegóły w `docs/TESTY-manifest.md` (§12).
+
+---
+
 ## Repository Structure
 
 ```
