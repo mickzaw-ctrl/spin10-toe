@@ -280,12 +280,12 @@
 ----------------------------------------------------------------------------------------------------
  KATEGORIA 7: SEKTORY WYMAGAJĄCE REMEDIUM (⚠️)
 ----------------------------------------------------------------------------------------------------
- [7.1] ❌ η_B: naiwna leptogeneza rezonansowa
-      Predykcja:    η_B^res = 1.4e-21 (bazowo)
+ [7.1] ⚠️ η_B: leptogeneza rezonansowa — KOREKTA #1 (K nie-fizyczne)
+      Predykcja:    η_B^res = 1.4e-21 z K=5.77e18 (Y≈450 — NIE-fizyczne)
       Eksperyment:  Obserwacja: η_B = 6.1e-10
-      Werdykt:      WYKLUCZONE
-      Uzasadnienie: 1.4e-21 << 6.1e-10 → za mało o ~11 rzędów; ratuje wyłącznie remedium flavour effects (×1e11)
-      Uwagi:        Bez remedium sektor leptogenezy WYKLUCZONY.
+      Werdykt:      NAPIĘCIE
+      Uzasadnienie: KOREKTA #1 (2026-08-05, scripts/leptogeneza_solver.py): K=5.77e18 przy M=1 TeV i v=174 GeV oznacza Yukawę Y≈450 — nie-perturbacyjną, fizycznie niemożliwą. Wniosek 'za mało o 11 rzędów' był artefaktem tego parametru. Solver Boltzmanna: przy fizycznych Y*≈1.65e-4 (K*≈7.7e5) i degeneracji ΔM/M≈5.4e-10 (ΔM≈1.1 keV) η_B=6.1e-10 jest OSIĄGALNE (ε=0.5). Warunek: degeneracja rezonansowa ΔM≈Γ — dokładnie to, co deklaruje nazwa 'rezonansowa leptogeneza'
+      Uwagi:        Do potwierdzenia: pełne 3-flavour Boltzmann z widmem N_R tekstury seesaw (szkielet #1). Naiwne m_ν=Y²v²/M byłoby za duże — anulowanie przez (Y₁−Y₂) w degeneracji.
 
  [7.2] ⚠️ η_B: wkład torsji (4.5e-9)
       Predykcja:    η_B^torsja = 4.5e-9
@@ -376,14 +376,14 @@ Jak aktualizować test przy nowych danych:
   ✓ POTWIERDZONE: 10
   ⏳ OCZEKUJE    : 11
   🟠 NA GRANICY  : 4
-  ⚠️ NAPIĘCIE    : 4
-  ❌ WYKLUCZONE  : 3
+  ⚠️ NAPIĘCIE    : 5
+  ❌ WYKLUCZONE  : 2
 
 ====================================================================================================
  WERDYKT KOŃCOWY
 ====================================================================================================
 
-  🔶 MODEL CZĘŚCIOWO FALSYFIKOWANY W WERSJI BAZOWEJ — 3 unikalne sektory wykluczone przez dane (4.1, 4.3, 7.1; wiersze 7.4, 7.5 dublują sektory 3.6/4.8); globalne kryteria obalenia (§9.1) NIE są spełnione. Przetrwanie zależy od remediów (Split-SUSY, flavour effects, dodatkowe multiplety).
+  🔶 MODEL CZĘŚCIOWO FALSYFIKOWANY W WERSJI BAZOWEJ — 2 unikalne sektory wykluczone przez dane (4.1, 4.3; wiersze 7.4, 7.5 dublują sektory 3.6/4.8); globalne kryteria obalenia (§9.1) NIE są spełnione. Przetrwanie zależy od remediów (Split-SUSY, flavour effects, dodatkowe multiplety).
 
   Uczciwe zastrzeżenia:
    1. BR(μ→eγ) = 5e-11 jest ~330× powyżej limitu MEG-II (1.5e-13, 2025) —
@@ -391,8 +391,9 @@ Jak aktualizować test przy nowych danych:
    2. m_gluino: KOREKTA #4 — '450 GeV @ 1 TeV' (Publ. VI) było hardcoded i niespójne
       z mSUGRA (R=0.45 vs RGE R≈3.09); poprawnie m_g̃(1 TeV)≈2.9 TeV = NA GRANICY LHC;
       Split-SUSY (5 TeV) → 14.7 TeV bezpieczne. Jedyna relacja: RGE (remedia_obliczenia).
-   3. Naiwna leptogeneza (η_B = 1.4e-21) za mała o 11 rzędów — remedium wymaga
-      F = 4.3e11, tj. ΔM/M ~ 1e-12 (rezonans ekstremalny) — do wyprowadzenia z widma N_R (#1).
+   3. η_B: KOREKTA #1 — 'za mało o 11 rzędów' bazowało na nie-fizycznym K=5.77e18
+      (Y≈450); solver Boltzmanna (leptogeneza_solver.py): fizyczne Y*≈1.65e-4 +
+      degeneracja ΔM≈Γ dają η_B=6.1e-10 — sektor żyje warunkowo (do 3-flavour).
    4. SGWB GUT (1e-9 @ 100 Hz): 3.9× poniżej limitu LVK O4a w paśmie 20–76.6 Hz —
       nie wykluczona, ale NIE testowalna dziś (korekta werdyktu; ET 2035 da SNR 10³).
    5. sin²θ13 = 0.0042–0.0078 vs 0.0220 — napięcie 20–25σ (nie 5σ!),

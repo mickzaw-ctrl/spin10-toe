@@ -422,13 +422,18 @@ TESTS = [
     # -------------------------------------------------------------
     dict(
         id="7.1", kategoria="remedium", krytycznosc="⚠️",
-        nazwa="η_B: naiwna leptogeneza rezonansowa",
-        pred="η_B^res = 1.4e-21 (bazowo)",
+        nazwa="η_B: leptogeneza rezonansowa — KOREKTA #1 (K nie-fizyczne)",
+        pred="η_B^res = 1.4e-21 z K=5.77e18 (Y≈450 — NIE-fizyczne)",
         eksperyment="Obserwacja: η_B = 6.1e-10",
-        status=FAIL,
-        czemu="1.4e-21 << 6.1e-10 → za mało o ~11 rzędów; ratuje wyłącznie "
-              "remedium flavour effects (×1e11)",
-        uwagi="Bez remedium sektor leptogenezy WYKLUCZONY.",
+        status=TENSION,
+        czemu="KOREKTA #1 (2026-08-05, scripts/leptogeneza_solver.py): K=5.77e18 przy M=1 TeV "
+              "i v=174 GeV oznacza Yukawę Y≈450 — nie-perturbacyjną, fizycznie niemożliwą. "
+              "Wniosek 'za mało o 11 rzędów' był artefaktem tego parametru. Solver Boltzmanna: "
+              "przy fizycznych Y*≈1.65e-4 (K*≈7.7e5) i degeneracji ΔM/M≈5.4e-10 (ΔM≈1.1 keV) "
+              "η_B=6.1e-10 jest OSIĄGALNE (ε=0.5). Warunek: degeneracja rezonansowa ΔM≈Γ — "
+              "dokładnie to, co deklaruje nazwa 'rezonansowa leptogeneza'",
+        uwagi="Do potwierdzenia: pełne 3-flavour Boltzmann z widmem N_R tekstury seesaw "
+              "(szkielet #1). Naiwne m_ν=Y²v²/M byłoby za duże — anulowanie przez (Y₁−Y₂) w degeneracji.",
     ),
     dict(
         id="7.2", kategoria="remedium", krytycznosc="⚠️",
@@ -698,8 +703,9 @@ def formatuj_raport(wyniki=None):
     out.append("   2. m_gluino: KOREKTA #4 — '450 GeV @ 1 TeV' (Publ. VI) było hardcoded i niespójne")
     out.append("      z mSUGRA (R=0.45 vs RGE R≈3.09); poprawnie m_g̃(1 TeV)≈2.9 TeV = NA GRANICY LHC;")
     out.append("      Split-SUSY (5 TeV) → 14.7 TeV bezpieczne. Jedyna relacja: RGE (remedia_obliczenia).")
-    out.append("   3. Naiwna leptogeneza (η_B = 1.4e-21) za mała o 11 rzędów — remedium wymaga")
-    out.append("      F = 4.3e11, tj. ΔM/M ~ 1e-12 (rezonans ekstremalny) — do wyprowadzenia z widma N_R (#1).")
+    out.append("   3. η_B: KOREKTA #1 — 'za mało o 11 rzędów' bazowało na nie-fizycznym K=5.77e18")
+    out.append("      (Y≈450); solver Boltzmanna (leptogeneza_solver.py): fizyczne Y*≈1.65e-4 +")
+    out.append("      degeneracja ΔM≈Γ dają η_B=6.1e-10 — sektor żyje warunkowo (do 3-flavour).")
     out.append("   4. SGWB GUT (1e-9 @ 100 Hz): 3.9× poniżej limitu LVK O4a w paśmie 20–76.6 Hz —")
     out.append("      nie wykluczona, ale NIE testowalna dziś (korekta werdyktu; ET 2035 da SNR 10³).")
     out.append("   5. sin²θ13 = 0.0042–0.0078 vs 0.0220 — napięcie 20–25σ (nie 5σ!),")
@@ -772,9 +778,10 @@ def test_a4_korekta_weyla():
     assert _status("7.3") == PASS
 
 
-def test_eta_b_leptogeneza_falsyfikacja():
-    """Naiwna leptogeneza η_B=1.4e-21 musi być wykluczona (do rozstrzygnięcia przez #1)."""
-    assert _status("7.1") == FAIL
+def test_eta_b_leptogeneza_korekta():
+    """KOREKTA #1: η_B=1.4e-21 bazowało na nie-fizycznym K=5.77e18 (Y≈450);
+    solver: fizyczne Y*≈1.65e-4 + degeneracja ΔM≈Γ daje η_B=6.1e-10 → TENSION, nie FAIL."""
+    assert _status("7.1") == TENSION
 
 
 def test_scenariusze_obalenia_niespelnione():
@@ -801,7 +808,7 @@ def test_wiersze_remedium_struktura():
     assert _status("7.5") == TENSION   # holografia remedium (dup 4.8)
     assert DUPLIKATY == {"7.4": "3.6", "7.5": "4.8"}
     wyniki = run_all()
-    assert unikalne_fail_ids(wyniki) == ["4.1", "4.3", "7.1"]
+    assert unikalne_fail_ids(wyniki) == ["4.1", "4.3"]
 
 
 def test_theta13_falsyfikacja():

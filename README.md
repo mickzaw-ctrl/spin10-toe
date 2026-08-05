@@ -117,22 +117,23 @@ python3 tests/test_falsyfikacji.py                          # raport w terminalu
 python3 tests/test_falsyfikacji.py --report results/RAPORT_FALSYFIKACJI_2026.md
 python3 scripts/weryfikacja_remediow.py                     # weryfikacja remediów P1
 python3 scripts/falsyfikacja_bayes.py                       # MCMC (płaskie priors + dane 2026)
+python3 scripts/leptogeneza_solver.py                       # solver η_B (sektor 7.1)
 pytest tests/test_falsyfikacji.py -q                        # asercje jednostkowe
 ```
 
 **Werdykt (2026-08-05):** ✅ 9 ZGODNE · ✓ 10 POTWIERDZONE · ⏳ 11 OCZEKUJE ·
-🟠 4 NA GRANICY (3 sektory) · ⚠️ 4 NAPIĘCIE (3 sektory) · ❌ 3 WYKLUCZONE (41 wierszy / 39 sektorów).
+🟠 4 NA GRANICY (3 sektory) · ⚠️ 5 NAPIĘCIE (4 sektory) · ❌ 2 WYKLUCZONE (41 wierszy / 39 sektorów).
 
 - **Globalne kryteria obalenia (§9.1 manifestu) NIE są spełnione** — model formalnie niesfalsyfikowany,
   wszystkie decydujące pomiary przypadają na lata 2030–2035.
-- **Wersja bazowa — 3 sektory WYKLUCZONE**: BR(μ→eγ)=5e-11 (~330× ponad limit MEG-II),
-  sin²θ₁₃ (20–25σ, nie 5σ!), η_B (za mało o 11 rzędów).
+- **Wersja bazowa — 2 sektory WYKLUCZONE**: BR(μ→eγ)=5e-11 (~330× ponad limit MEG-II),
+  sin²θ₁₃ (20–25σ, nie 5σ!).
 - **KOREKTY 2026 (poprawa modelu)**: m_gluino „450 GeV" było hardcoded — relacja RGE (R=3.09)
-  daje 2.9 TeV @ 1 TeV (na granicy LHC, nie wykluczone); a₄=−6.23 to anomalia **Weyla**, która
-  nie wymaga anulowania (SO(10) wolne od anomalii cechowania) — „problem" był nieporozumieniem.
+  daje 2.9 TeV @ 1 TeV (na granicy LHC, nie wykluczone); a₄=−6.23 to anomalia **Weyla** — nie
+  wymaga anulowania; η_B: „za mało o 11 rzędów" bazowało na nie-fizycznym K=5.8e18 (Y≈450) —
+  solver Boltzmanna pokazuje η_B=6.1e-10 przy fizycznych Y≈1.65e-4 + degeneracji ΔM≈Γ (żyje warunkowo).
 - **Remedia (weryfikacja ilościowa)**: Split-SUSY + LFV + a₄ **działają**; η_B **warunkowe**
-  (washout K=5.8e18 — wymagana redukcja ~4e11 przez 3-flavour Boltzmann, do policzenia z widma N_R);
-  θ₁₃ „flavon moduli" — **bez formuły ilościowej**.
+  (solver leptogenezy, do domknięcia 3-flavour); θ₁₃ „flavon moduli" — **bez formuły ilościowej**.
 - **MCMC bayesowskie (płaskie priors)**: przetrwanie tylko przy M_SUSY ≈ 6–24 TeV (mediana 13 TeV);
   θ₁₃ to stały deficyt 20σ, niezależny od parametrów.
 

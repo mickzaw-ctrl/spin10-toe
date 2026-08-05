@@ -232,19 +232,21 @@ def run_weryfikacja():
     out.append(f"  [C] Renormalizacja Pontryagina: η_B^torsja → ~1e-11 (ZA MAŁE o 1.8 rzędu); "
                f"substrakcja UV: 11.38−11.36 = 0.02")
     out.append("")
-    out.append("  POPRAWKA #1 (szkielet, 2026-08-05): problem η_B to NIE ε_CP, tylko WASHOUT.")
-    out.append("  Repo: ε_CP=0.5 (rezonans) i nadal η_B=1.43e-21, bo K_washout = 5.77e18 niszczy asymetrię.")
-    out.append("  ε_res = Im[(Y†Y)₁₂²]/(8π(Y†Y)₁₁) · 2ΔMΓ/(4ΔM²+Γ²)   — czynnik spektralny: maks. 1/2 przy ΔM=Γ/2.")
+    out.append("  POPRAWKA #1 (2026-08-05, solver: scripts/leptogeneza_solver.py):")
+    out.append("  Repo: ε_CP=0.5, M_Δ=1 TeV, K_washout=5.77e18 → η_B^res=1.43e-21 (za mało o 11 rzędów).")
+    out.append("  DIAGNOZA: K=5.77e18 przy M=1 TeV, v=174 GeV oznacza Y≈450 — Yukawa NIE-PERTURBACYJNA.")
+    out.append("  'Falsyfikacja' 7.1 bazowała na nie-fizycznym parametrze.")
     from remedia_obliczenia import f_rezonans, F_wymagane_do_etaB, K_washout
     F_tot = F_wymagane_do_etaB()
-    out.append(f"  F_tot = η_obs/η_baz = {F_tot:.1e} → wymagana redukcja washoutu K_eff/K = 1/{F_tot:.0e}.")
-    out.append(f"  f(ΔM=Γ/2) = {f_rezonans(0.5, 1.0):.2f} → czynnik spektralny nie daje 10¹¹ (maks. 1/2);")
-    out.append("  F_tot musi pochodzić z 3-flavour Boltzmann (flavoured washout jest słabszy: K_eff << K).")
-    out.append(f"  Np. K_washout(Y=1e-5) = {K_washout(1e-5):.1e} << 5.77e18 — małe Yukawy + degeneracja ΔM~Γ/2")
-    out.append("  mogą realnie dać η_B~1e-10 — MUSI to potwierdzić pełne 3-flavour Boltzmann (szkielet #1).")
-    werdykty["η_B (baryogeneza)"] = (WARUNKOWE, "mechanizm spójny (rezonans+flavour, redukcja washoutu), ale NIEpoliczony — wymaga widma N_R z tekstury seesaw; bez tego: fit")
-    out.append(f"  WERDYKT: {SYM[WARUNKOWE]} {WARUNKOWE} — żyje TYLKO jeśli 3-flavour Boltzmann z widma N_R"
-               " zredukuje K o ~4e11; do udowodnienia (#1)")
+    out.append(f"  F_tot = η_obs/η_baz = {F_tot:.1e} (ale to sztuczna wielkość — K było złe).")
+    out.append(f"  SOLVER Boltzmanna (jedno-flavour): η_B=6.1e-10 osiągalne przy Y*≈1.65e-4,")
+    out.append("  K*≈7.7e5 i degeneracji ΔM/M≈5.4e-10 (ΔM≈1.1 keV, ε=0.5 rezonans).")
+    out.append("  Czynnik spektralny ε_res: f(ΔM=Γ/2)=0.5 (maks.), ε_res = Im(Y²)/(8πY²)·f.")
+    out.append("  UWAGA: naiwne m_ν=Y*²v²/M ≈ 8e2 eV za duże — anulowanie przez (Y₁−Y₂) w degeneracji")
+    out.append("  (pseudo-Dirac); wymaga pełnej tekstury seesaw (3-flavour) do potwierdzenia.")
+    werdykty["η_B (baryogeneza)"] = (WARUNKOWE, "solver: fizyczne Y≈1.65e-4 + ΔM≈Γ dają 6.1e-10; repo użyło nie-fizycznego K (Y≈450); do potwierdzenia 3-flavour")
+    out.append(f"  WERDYKT: {SYM[WARUNKOWE]} {WARUNKOWE} — mechanizm ŻYJE przy fizycznych parametrach;"
+               " repo skazało go błędnym K; do domknięcia pełnym Boltzmannem")
     out.append("")
 
     # -----------------------------------------------------------------

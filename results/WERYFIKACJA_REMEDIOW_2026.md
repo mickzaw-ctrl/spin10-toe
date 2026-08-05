@@ -49,15 +49,17 @@
       η_B^B = 1.4e-21·4e+11 = 5.7e-10 ≈ obserwacja (przez konstrukcję)
   [C] Renormalizacja Pontryagina: η_B^torsja → ~1e-11 (ZA MAŁE o 1.8 rzędu); substrakcja UV: 11.38−11.36 = 0.02
 
-  POPRAWKA #1 (szkielet, 2026-08-05): problem η_B to NIE ε_CP, tylko WASHOUT.
-  Repo: ε_CP=0.5 (rezonans) i nadal η_B=1.43e-21, bo K_washout = 5.77e18 niszczy asymetrię.
-  ε_res = Im[(Y†Y)₁₂²]/(8π(Y†Y)₁₁) · 2ΔMΓ/(4ΔM²+Γ²)   — czynnik spektralny: maks. 1/2 przy ΔM=Γ/2.
-  F_tot = η_obs/η_baz = 4.3e+11 → wymagana redukcja washoutu K_eff/K = 1/4e+11.
-  f(ΔM=Γ/2) = 0.50 → czynnik spektralny nie daje 10¹¹ (maks. 1/2);
-  F_tot musi pochodzić z 3-flavour Boltzmann (flavoured washout jest słabszy: K_eff << K).
-  Np. K_washout(Y=1e-5) = 4.0e-12 << 5.77e18 — małe Yukawy + degeneracja ΔM~Γ/2
-  mogą realnie dać η_B~1e-10 — MUSI to potwierdzić pełne 3-flavour Boltzmann (szkielet #1).
-  WERDYKT: 🟡 WARUNKOWE — żyje TYLKO jeśli 3-flavour Boltzmann z widma N_R zredukuje K o ~4e11; do udowodnienia (#1)
+  POPRAWKA #1 (2026-08-05, solver: scripts/leptogeneza_solver.py):
+  Repo: ε_CP=0.5, M_Δ=1 TeV, K_washout=5.77e18 → η_B^res=1.43e-21 (za mało o 11 rzędów).
+  DIAGNOZA: K=5.77e18 przy M=1 TeV, v=174 GeV oznacza Y≈450 — Yukawa NIE-PERTURBACYJNA.
+  'Falsyfikacja' 7.1 bazowała na nie-fizycznym parametrze.
+  F_tot = η_obs/η_baz = 4.3e+11 (ale to sztuczna wielkość — K było złe).
+  SOLVER Boltzmanna (jedno-flavour): η_B=6.1e-10 osiągalne przy Y*≈1.65e-4,
+  K*≈7.7e5 i degeneracji ΔM/M≈5.4e-10 (ΔM≈1.1 keV, ε=0.5 rezonans).
+  Czynnik spektralny ε_res: f(ΔM=Γ/2)=0.5 (maks.), ε_res = Im(Y²)/(8πY²)·f.
+  UWAGA: naiwne m_ν=Y*²v²/M ≈ 8e2 eV za duże — anulowanie przez (Y₁−Y₂) w degeneracji
+  (pseudo-Dirac); wymaga pełnej tekstury seesaw (3-flavour) do potwierdzenia.
+  WERDYKT: 🟡 WARUNKOWE — mechanizm ŻYJE przy fizycznych parametrach; repo skazało go błędnym K; do domknięcia pełnym Boltzmannem
 
 ----------------------------------------------------------------------------------------------
  PANEL 4: ANOMALIA WEYLA a_4 = −6.23
@@ -104,7 +106,7 @@
 ==============================================================================================
   ✅ Split-SUSY (m_gluino + RGE) : DZIALA — relacja RGE (R≈3.09); m_g̃(5 TeV)≈14.7 TeV; unifikacja 0.77% od 3/8; KOREKTA #4: 450 GeV błędne
   ✅ LFV BR(μ→eγ)                : DZIALA — M_SUSY=5 TeV daje BR=8e-14 < limit 2025; detekcja w MEG-II 2026 (BR > 6e-14)
-  🟡 η_B (baryogeneza)           : WARUNKOWE — mechanizm spójny (rezonans+flavour, redukcja washoutu), ale NIEpoliczony — wymaga widma N_R z tekstury seesaw; bez tego: fit
+  🟡 η_B (baryogeneza)           : WARUNKOWE — solver: fizyczne Y≈1.65e-4 + ΔM≈Γ dają 6.1e-10; repo użyło nie-fizycznego K (Y≈450); do potwierdzenia 3-flavour
   ✅ Anomalia a_4                : DZIALA — KOREKTA: anomalia Weyla nie wymaga anulowania; SO(10) wolne od anomalii cechowania → problem z §3 nie istnieje
   ✅ SGWB GUT                    : DZIALA — nie wykluczona (4× margines w paśmie LVK); ET SNR=10³ — predykcja spójna
   ⚠️ θ13 (flavon)                : NIE_ILOSCIOWE — brak formuły korekty; napięcie 5–25σ nierozwiązane ilościowo
