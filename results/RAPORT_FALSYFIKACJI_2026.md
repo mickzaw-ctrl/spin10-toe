@@ -111,12 +111,12 @@
       Uzasadnienie: KOREKTA #4 (2026-08-05): '450 GeV @ 1 TeV' z Publ. VI było hardcoded i NIESPÓJNE z deklarowaną mSUGRA (odpowiadałoby R=0.45, a RGE daje R≈3.09). Poprawnie: m_g̃(1 TeV) ≈ 2.9–3.1 TeV > 2400 GeV → NA GRANICY LHC (margines ~20%); m_g̃(5 TeV) ≈ 14.7 TeV → bezpieczne (HE-LHC); unifikacja 0.77% od 3/8 zachowana
       Uwagi:        Jedyna spójna relacja: src/remedia_obliczenia.m_gluino (RGE). Jeśli brak SUSY do 6 TeV (HE-LHC) → falsyfikacja (warunek 6).
 
- [3.7] ⏳ SGWB peak GUT: Ω ~ 1e-9 @ 100 Hz
-      Predykcja:    Ω_GW^GUT(f~100 Hz) ~ 1e-9 (gauss, σ=30 Hz)
-      Eksperyment:  LVK O4a (2025): Ω ≤ 2.9e-9 (pasmo 20–76.6 Hz); ET (2035) 1e-12
-      Werdykt:      OCZEKUJE
-      Uzasadnienie: Weryfikacja 2026 (formuła Publ. III): Ω(76.6 Hz)=7.4e-10 → 3.9× PONIŻEJ limitu LVK; Ω(100 Hz)=1e-9 — nie wykluczona, ale nie na granicy czułości; ET da SNR 10³
-      Uwagi:        KOREKTA: wcześniejszy werdykt 'NA GRANICY' był błędny (porównanie peaku z limitem w innym paśmie). ET (2035) rozstrzygnie jako pierwszy.
+ [3.7] ⚠️ SGWB GUT: 'Ω~1e-9 @ 100 Hz' — predykcja NIESPÓJNA (KOREKTA #7)
+      Predykcja:    Ω_GW^GUT ~ 1e-9 @ 100 Hz (ręczna amplituda, Publ. III)
+      Eksperyment:  LVK O4a: Ω ≤ 2.9e-9 (20–76.6 Hz); ET 1e-12 @ 100 Hz
+      Werdykt:      NAPIĘCIE
+      Uzasadnienie: KOREKTA #7 (2026-08-05, scripts/sgwb_gut_dynamika.py): przejście fazowe na skali GUT (T*≈10^16 GeV) ma szczyt przy f≈1.9e11 Hz (GHz), NIE 100 Hz — Ω(100 Hz)≈1e-36 (niezmierzalne). 'Szczyt @ 100 Hz' wymagałby T*≈10^6–10^7 GeV. Liczba 1e-9 @ 100 Hz jest spójna raczej z KOSMICZNYMI STRUNAMI GUT (Gμ≈1e-7 → Ω≈1e-9, plateau) — ale to inny mechanizm, NA GRANICY limitu LVK O4a. Predykcja wymaga reformulacji
+      Uwagi:        ET (2035) NIE rozstrzygnie przejścia GUT (szczyt w GHz); rozstrzygnie natomiast struny GUT (Ω~1e-9 plateau @ 100 Hz vs czułość 1e-12).
 
  [3.8] ⏳ m_3/2 gravitino: ultra-lekkie vs Split-SUGRA
       Predykcja:    m_3/2 = 4.7e-14 GeV (ultra-lekkie) LUB 1e3 TeV (Split-SUGRA)
@@ -280,12 +280,12 @@
 ----------------------------------------------------------------------------------------------------
  KATEGORIA 7: SEKTORY WYMAGAJĄCE REMEDIUM (⚠️)
 ----------------------------------------------------------------------------------------------------
- [7.1] ⚠️ η_B: leptogeneza rezonansowa — KOREKTA #1 (K nie-fizyczne)
-      Predykcja:    η_B^res = 1.4e-21 z K=5.77e18 (Y≈450 — NIE-fizyczne)
+ [7.1] ❌ η_B: leptogeneza rezonansowa — skala TeV FALSYFIKOWANA (KOREKTA #1/#6)
+      Predykcja:    ε_CP=0.5, M_Δ=1 TeV, testowalne w LHC (repo)
       Eksperyment:  Obserwacja: η_B = 6.1e-10
-      Werdykt:      NAPIĘCIE
-      Uzasadnienie: KOREKTA #1 (2026-08-05, scripts/leptogeneza_solver.py): K=5.77e18 przy M=1 TeV i v=174 GeV oznacza Yukawę Y≈450 — nie-perturbacyjną, fizycznie niemożliwą. Wniosek 'za mało o 11 rzędów' był artefaktem tego parametru. Solver Boltzmanna: przy fizycznych Y*≈1.65e-4 (K*≈7.7e5) i degeneracji ΔM/M≈5.4e-10 (ΔM≈1.1 keV) η_B=6.1e-10 jest OSIĄGALNE (ε=0.5). Warunek: degeneracja rezonansowa ΔM≈Γ — dokładnie to, co deklaruje nazwa 'rezonansowa leptogeneza'
-      Uwagi:        Do potwierdzenia: pełne 3-flavour Boltzmann z widmem N_R tekstury seesaw (szkielet #1). Naiwne m_ν=Y²v²/M byłoby za duże — anulowanie przez (Y₁−Y₂) w degeneracji.
+      Werdykt:      WYKLUCZONE
+      Uzasadnienie: KOREKTA #6 (2026-08-05, scripts/leptogeneza_3flavour.py): wersja TeV NIEMOŻLIWA z 3 niezależnych powodów: (a) K=5.77e18 → Y≈450 (nie-perturbacyjne), (b) ε ≤ y²/(16π) (Cauchy-Schwarz + f_res≤1/2) → ε=0.5 wymaga y≈5, (c) nawet z ε=0.5 silny washout K₁=y²·2.8e13 zabija η_B na 1 TeV. Pełny 3-flavour Boltzmann (flavour rescue działa: wzmocnienie vs 1-flavour) pokazuje η_B ∝ M₁: na 1 TeV η_B^max≈2e-18 ≪ 6.1e-10; wymagane M₁≈10¹¹–10¹² GeV (skala pośrednia — BEZ sygnatury LHC, sprzeczne z predykcją repo)
+      Uwagi:        Wariant pośredniej skali (M₁~10¹¹ GeV) możliwy — ale to inna predykcja, nie 'testowalne w LHC'. Korekta wcześniejszej konkluzji TENSION (błędne ε=0.5 jako wolny parametr).
 
  [7.2] ⚠️ η_B: wkład torsji (4.5e-9)
       Predykcja:    η_B^torsja = 4.5e-9
@@ -374,16 +374,16 @@ Jak aktualizować test przy nowych danych:
   Liczba testowanych predykcji:     41
   ✅ ZGODNE      : 9
   ✓ POTWIERDZONE: 10
-  ⏳ OCZEKUJE    : 11
+  ⏳ OCZEKUJE    : 10
   🟠 NA GRANICY  : 4
   ⚠️ NAPIĘCIE    : 5
-  ❌ WYKLUCZONE  : 2
+  ❌ WYKLUCZONE  : 3
 
 ====================================================================================================
  WERDYKT KOŃCOWY
 ====================================================================================================
 
-  🔶 MODEL CZĘŚCIOWO FALSYFIKOWANY W WERSJI BAZOWEJ — 2 unikalne sektory wykluczone przez dane (4.1, 4.3; wiersze 7.4, 7.5 dublują sektory 3.6/4.8); globalne kryteria obalenia (§9.1) NIE są spełnione. Przetrwanie zależy od remediów (Split-SUSY, flavour effects, dodatkowe multiplety).
+  🔶 MODEL CZĘŚCIOWO FALSYFIKOWANY W WERSJI BAZOWEJ — 3 unikalne sektory wykluczone przez dane (4.1, 4.3, 7.1; wiersze 7.4, 7.5 dublują sektory 3.6/4.8); globalne kryteria obalenia (§9.1) NIE są spełnione. Przetrwanie zależy od remediów (Split-SUSY, flavour effects, dodatkowe multiplety).
 
   Uczciwe zastrzeżenia:
    1. BR(μ→eγ) = 5e-11 jest ~330× powyżej limitu MEG-II (1.5e-13, 2025) —
@@ -391,11 +391,12 @@ Jak aktualizować test przy nowych danych:
    2. m_gluino: KOREKTA #4 — '450 GeV @ 1 TeV' (Publ. VI) było hardcoded i niespójne
       z mSUGRA (R=0.45 vs RGE R≈3.09); poprawnie m_g̃(1 TeV)≈2.9 TeV = NA GRANICY LHC;
       Split-SUSY (5 TeV) → 14.7 TeV bezpieczne. Jedyna relacja: RGE (remedia_obliczenia).
-   3. η_B: KOREKTA #1 — 'za mało o 11 rzędów' bazowało na nie-fizycznym K=5.77e18
-      (Y≈450); solver Boltzmanna (leptogeneza_solver.py): fizyczne Y*≈1.65e-4 +
-      degeneracja ΔM≈Γ dają η_B=6.1e-10 — sektor żyje warunkowo (do 3-flavour).
-   4. SGWB GUT (1e-9 @ 100 Hz): 3.9× poniżej limitu LVK O4a w paśmie 20–76.6 Hz —
-      nie wykluczona, ale NIE testowalna dziś (korekta werdyktu; ET 2035 da SNR 10³).
+   3. η_B (7.1): wersja TeV FALSYFIKOWANA — ε≤y²/(16π) (ε=0.5 → y≈5 nie-perturbacyjne),
+      a η_B ∝ M₁: na 1 TeV η_B^max≈2e-18; wymagane M₁≈10¹¹–10¹² GeV (3-flavour solver,
+      leptogeneza_3flavour.py). 'Testowalne w LHC' z repo nie do utrzymania.
+   4. SGWB GUT (3.7): '1e-9 @ 100 Hz' NIESPÓJNE z przejściem fazowym na skali GUT
+      (szczyt ~10¹¹ Hz, Ω(100 Hz)~1e-36); spójne raczej ze strunami GUT (Gμ~1e-7,
+      plateau ~1e-9 — na granicy LVK O4a); predykcja wymaga reformulacji.
    5. sin²θ13 = 0.0042–0.0078 vs 0.0220 — napięcie 20–25σ (nie 5σ!),
       remedium 'flavon moduli' bez formuły — sektor WYKLUCZONY w wersji bazowej.
    6. a_4 = −6.23: KOREKTA #2 — to anomalia WEYLA, która NIE wymaga anulowania;

@@ -5,6 +5,11 @@ leptogeneza_solver.py
 =====================
 Numeryczny solver REZONANSOWEJ LEPTOGENEZY dla Spin(10) ToE (sektor 7.1).
 
+!!! KOREKTA (2026-08-05): wersja 1-FLAVOUR z ε jako WOLNYM parametrem —
+    jej konkluzja ('sektor żyje przy Y*≈1.65e-4') jest NIEAKTUALNA.
+    Pełna wersja z granicą ε ≤ y²/(16π) i 3-flavour Boltzmannem:
+    scripts/leptogeneza_3flavour.py (KOREKTA #6). Ten plik: historyczny.
+
 Cel: rozstrzygnąć, czy rezonansowa leptogeneza przy M_Δ ~ 1 TeV może dać
 obserwowaną asymetrię barionową η_B = 6.1e-10, czy repo błędnie ją skazało.
 

@@ -195,14 +195,17 @@ TESTS = [
     ),
     dict(
         id="3.7", kategoria="silne", krytycznosc="★★★",
-        nazwa="SGWB peak GUT: Ω ~ 1e-9 @ 100 Hz",
-        pred="Ω_GW^GUT(f~100 Hz) ~ 1e-9 (gauss, σ=30 Hz)",
-        eksperyment="LVK O4a (2025): Ω ≤ 2.9e-9 (pasmo 20–76.6 Hz); ET (2035) 1e-12",
-        status=PENDING,
-        czemu="Weryfikacja 2026 (formuła Publ. III): Ω(76.6 Hz)=7.4e-10 → 3.9× PONIŻEJ limitu LVK; "
-              "Ω(100 Hz)=1e-9 — nie wykluczona, ale nie na granicy czułości; ET da SNR 10³",
-        uwagi="KOREKTA: wcześniejszy werdykt 'NA GRANICY' był błędny (porównanie peaku z limitem w innym "
-              "paśmie). ET (2035) rozstrzygnie jako pierwszy.",
+        nazwa="SGWB GUT: 'Ω~1e-9 @ 100 Hz' — predykcja NIESPÓJNA (KOREKTA #7)",
+        pred="Ω_GW^GUT ~ 1e-9 @ 100 Hz (ręczna amplituda, Publ. III)",
+        eksperyment="LVK O4a: Ω ≤ 2.9e-9 (20–76.6 Hz); ET 1e-12 @ 100 Hz",
+        status=TENSION,
+        czemu="KOREKTA #7 (2026-08-05, scripts/sgwb_gut_dynamika.py): przejście fazowe na skali GUT "
+              "(T*≈10^16 GeV) ma szczyt przy f≈1.9e11 Hz (GHz), NIE 100 Hz — Ω(100 Hz)≈1e-36 "
+              "(niezmierzalne). 'Szczyt @ 100 Hz' wymagałby T*≈10^6–10^7 GeV. Liczba 1e-9 @ 100 Hz "
+              "jest spójna raczej z KOSMICZNYMI STRUNAMI GUT (Gμ≈1e-7 → Ω≈1e-9, plateau) — "
+              "ale to inny mechanizm, NA GRANICY limitu LVK O4a. Predykcja wymaga reformulacji",
+        uwagi="ET (2035) NIE rozstrzygnie przejścia GUT (szczyt w GHz); rozstrzygnie natomiast "
+              "struny GUT (Ω~1e-9 plateau @ 100 Hz vs czułość 1e-12).",
     ),
     dict(
         id="3.8", kategoria="silne", krytycznosc="★★★",
@@ -422,18 +425,19 @@ TESTS = [
     # -------------------------------------------------------------
     dict(
         id="7.1", kategoria="remedium", krytycznosc="⚠️",
-        nazwa="η_B: leptogeneza rezonansowa — KOREKTA #1 (K nie-fizyczne)",
-        pred="η_B^res = 1.4e-21 z K=5.77e18 (Y≈450 — NIE-fizyczne)",
+        nazwa="η_B: leptogeneza rezonansowa — skala TeV FALSYFIKOWANA (KOREKTA #1/#6)",
+        pred="ε_CP=0.5, M_Δ=1 TeV, testowalne w LHC (repo)",
         eksperyment="Obserwacja: η_B = 6.1e-10",
-        status=TENSION,
-        czemu="KOREKTA #1 (2026-08-05, scripts/leptogeneza_solver.py): K=5.77e18 przy M=1 TeV "
-              "i v=174 GeV oznacza Yukawę Y≈450 — nie-perturbacyjną, fizycznie niemożliwą. "
-              "Wniosek 'za mało o 11 rzędów' był artefaktem tego parametru. Solver Boltzmanna: "
-              "przy fizycznych Y*≈1.65e-4 (K*≈7.7e5) i degeneracji ΔM/M≈5.4e-10 (ΔM≈1.1 keV) "
-              "η_B=6.1e-10 jest OSIĄGALNE (ε=0.5). Warunek: degeneracja rezonansowa ΔM≈Γ — "
-              "dokładnie to, co deklaruje nazwa 'rezonansowa leptogeneza'",
-        uwagi="Do potwierdzenia: pełne 3-flavour Boltzmann z widmem N_R tekstury seesaw "
-              "(szkielet #1). Naiwne m_ν=Y²v²/M byłoby za duże — anulowanie przez (Y₁−Y₂) w degeneracji.",
+        status=FAIL,
+        czemu="KOREKTA #6 (2026-08-05, scripts/leptogeneza_3flavour.py): wersja TeV NIEMOŻLIWA "
+              "z 3 niezależnych powodów: (a) K=5.77e18 → Y≈450 (nie-perturbacyjne), "
+              "(b) ε ≤ y²/(16π) (Cauchy-Schwarz + f_res≤1/2) → ε=0.5 wymaga y≈5, "
+              "(c) nawet z ε=0.5 silny washout K₁=y²·2.8e13 zabija η_B na 1 TeV. "
+              "Pełny 3-flavour Boltzmann (flavour rescue działa: wzmocnienie vs 1-flavour) "
+              "pokazuje η_B ∝ M₁: na 1 TeV η_B^max≈2e-18 ≪ 6.1e-10; wymagane M₁≈10¹¹–10¹² GeV "
+              "(skala pośrednia — BEZ sygnatury LHC, sprzeczne z predykcją repo)",
+        uwagi="Wariant pośredniej skali (M₁~10¹¹ GeV) możliwy — ale to inna predykcja, "
+              "nie 'testowalne w LHC'. Korekta wcześniejszej konkluzji TENSION (błędne ε=0.5 jako wolny parametr).",
     ),
     dict(
         id="7.2", kategoria="remedium", krytycznosc="⚠️",
@@ -703,11 +707,12 @@ def formatuj_raport(wyniki=None):
     out.append("   2. m_gluino: KOREKTA #4 — '450 GeV @ 1 TeV' (Publ. VI) było hardcoded i niespójne")
     out.append("      z mSUGRA (R=0.45 vs RGE R≈3.09); poprawnie m_g̃(1 TeV)≈2.9 TeV = NA GRANICY LHC;")
     out.append("      Split-SUSY (5 TeV) → 14.7 TeV bezpieczne. Jedyna relacja: RGE (remedia_obliczenia).")
-    out.append("   3. η_B: KOREKTA #1 — 'za mało o 11 rzędów' bazowało na nie-fizycznym K=5.77e18")
-    out.append("      (Y≈450); solver Boltzmanna (leptogeneza_solver.py): fizyczne Y*≈1.65e-4 +")
-    out.append("      degeneracja ΔM≈Γ dają η_B=6.1e-10 — sektor żyje warunkowo (do 3-flavour).")
-    out.append("   4. SGWB GUT (1e-9 @ 100 Hz): 3.9× poniżej limitu LVK O4a w paśmie 20–76.6 Hz —")
-    out.append("      nie wykluczona, ale NIE testowalna dziś (korekta werdyktu; ET 2035 da SNR 10³).")
+    out.append("   3. η_B (7.1): wersja TeV FALSYFIKOWANA — ε≤y²/(16π) (ε=0.5 → y≈5 nie-perturbacyjne),")
+    out.append("      a η_B ∝ M₁: na 1 TeV η_B^max≈2e-18; wymagane M₁≈10¹¹–10¹² GeV (3-flavour solver,")
+    out.append("      leptogeneza_3flavour.py). 'Testowalne w LHC' z repo nie do utrzymania.")
+    out.append("   4. SGWB GUT (3.7): '1e-9 @ 100 Hz' NIESPÓJNE z przejściem fazowym na skali GUT")
+    out.append("      (szczyt ~10¹¹ Hz, Ω(100 Hz)~1e-36); spójne raczej ze strunami GUT (Gμ~1e-7,")
+    out.append("      plateau ~1e-9 — na granicy LVK O4a); predykcja wymaga reformulacji.")
     out.append("   5. sin²θ13 = 0.0042–0.0078 vs 0.0220 — napięcie 20–25σ (nie 5σ!),")
     out.append("      remedium 'flavon moduli' bez formuły — sektor WYKLUCZONY w wersji bazowej.")
     out.append("   6. a_4 = −6.23: KOREKTA #2 — to anomalia WEYLA, która NIE wymaga anulowania;")
@@ -778,10 +783,16 @@ def test_a4_korekta_weyla():
     assert _status("7.3") == PASS
 
 
-def test_eta_b_leptogeneza_korekta():
-    """KOREKTA #1: η_B=1.4e-21 bazowało na nie-fizycznym K=5.77e18 (Y≈450);
-    solver: fizyczne Y*≈1.65e-4 + degeneracja ΔM≈Γ daje η_B=6.1e-10 → TENSION, nie FAIL."""
-    assert _status("7.1") == TENSION
+def test_eta_b_leptogeneza_falsyfikacja_teV():
+    """KOREKTA #6: wersja TeV (ε=0.5, M_Δ=1 TeV) FALSYFIKOWANA — ε ≤ y²/16π wymaga y≈5,
+    a η_B ∝ M₁ daje η_B^max≈2e-18 na 1 TeV; wymagane M₁≈10¹¹–10¹² GeV."""
+    assert _status("7.1") == FAIL
+
+
+def test_sgwb_gut_niespojne():
+    """KOREKTA #7: 'szczyt GUT @ 100 Hz' niespójny z przejściem fazowym na skali GUT
+    (szczyt ~GHz); spójny raczej ze strunami GUT — TENSION."""
+    assert _status("3.7") == TENSION
 
 
 def test_scenariusze_obalenia_niespelnione():
@@ -808,7 +819,7 @@ def test_wiersze_remedium_struktura():
     assert _status("7.5") == TENSION   # holografia remedium (dup 4.8)
     assert DUPLIKATY == {"7.4": "3.6", "7.5": "4.8"}
     wyniki = run_all()
-    assert unikalne_fail_ids(wyniki) == ["4.1", "4.3"]
+    assert unikalne_fail_ids(wyniki) == ["4.1", "4.3", "7.1"]
 
 
 def test_theta13_falsyfikacja():
