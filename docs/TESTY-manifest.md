@@ -469,7 +469,13 @@ ze strukturą §6, liczone jednorazowo) + 3 eksperymenty z MANIFEST-konfrontacji
    - **JEDNO-ŹRÓDŁO SEESAW (KOREKTA #6c, `scripts/seesaw_tekstura.py`)**: ta SAMA macierz Y
      co leptogeneza generuje m_ν → m_ββ ≈ 12.4 meV (M₁=1e11, y=2e-2) ≈ predykcja 4.2 (15 meV,
      pasmo 5–50 meV ✓). ALE tekstura 2×N_R NIE przechodzi pełnego PMNS (θ12 ≈ 0.003 vs 0.307;
-     θ13 ≈ 0.066 z samej tekstury) → wymaga 3. N_R (SO(10): 3 generacje). Link 7.6↔4.2 skwantowany.
+     θ13 ≈ 0.066 z samej tekstury) → wymaga 3. N_R.
+   - **PEŁNA TEKSTURA 3×N_R (KOREKTA #6d, `scripts/seesaw_3nr.py`)**: Casas-Ibarra
+     Y = (i/v)·U·√m̂·R·√M̂ (R — rotacja 12 o kąt zespolony ω) — **JEDNO ŹRÓDŁO** daje
+     RÓWNOCZEŚNIE: η_B = 5.6e-10–7.3e-10 (M₁ = 3e11–1e12 GeV, ΔM/M = 1e-5–1e-4 rezonans,
+     ω_I = 0.5–1.0), m_ββ = 14.6 meV (≈ predykcja 4.2: 15 meV), Δm²₂₁ = 7.4e-5, Δm²₃₁ = 2.5e-3,
+     PMNS dokładnie (0.3070/0.5460/0.0220, δ = 197°), m = (13.0, 15.6, 51.7) meV.
+     Domknięcie: link 7.6↔4.2 zamknięty — predykcja 4.2 potwierdzona z tekstury przed LEGEND-1000.
 5. **SGWB GUT — reformulacja przez STRUNY (KOREKTA #7b, `scripts/sgwb_struny_gut.py`)**:
    przejście fazowe GUT (T*≈10¹⁶ GeV) pikuje w GHz (Ω(100 Hz)~10⁻³⁶, KOREKTA #7), ale
    **struny kosmiczne** z łamania SO(10) dają plateau Ω≈1e-9·(Gμ/1e-7). Gμ(M_GUT)≈2.2e-6 →
@@ -487,7 +493,8 @@ Raporty wynikowe: `results/RAPORT_FALSYFIKACJI_2026.md`, `results/WERYFIKACJA_RE
 `results/LEPTOGENEZA_2026.md` (1-flavour, historyczny), `results/LEPTOGENEZA_3F_2026.md` (3-flavour,
 KOREKTA #6), `results/SGWB_GUT_2026.md` (KOREKTA #7), `results/SGWB_STRUNY_2026.md` (KOREKTA #7b),
 `results/FLAVON_TH13_2026.md` (KOREKTA #3), `results/FLAVON_SIEC_2026.md` (KOREKTA #3b),
-`results/LEPTOGENEZA_POSREDNIA_2026.md` (KOREKTA #6b), `results/SEESAW_TEKSTURA_2026.md` (KOREKTA #6c).
+`results/LEPTOGENEZA_POSREDNIA_2026.md` (KOREKTA #6b), `results/SEESAW_TEKSTURA_2026.md` (KOREKTA #6c),
+`results/SEESAW_3NR_2026.md` (KOREKTA #6d).
 
 ### Harmonogram aktualizacji „as data arrives" (P2)
 

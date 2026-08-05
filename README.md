@@ -122,6 +122,7 @@ python3 scripts/leptogeneza_posrednia.py                    # wariant pośrednio
 python3 scripts/flavon_theta13.py                           # mechanizm flavon θ13 (4.3, KOREKTA #3)
 python3 scripts/flavon_siec.py                              # r = Fano z sieci (4.3, KOREKTA #3b)
 python3 scripts/seesaw_tekstura.py                          # jedno-źródło: η_B + m_ν + m_ββ (7.6/4.2, #6c)
+python3 scripts/seesaw_3nr.py                               # pełna tekstura 3×N_R (Casas-Ibarra, #6d)
 python3 scripts/sgwb_struny_gut.py                          # SGWB GUT: struny kosmiczne (3.7, #7b)
 python3 scripts/sgwb_gut_dynamika.py                        # SGWB z dynamiki przejścia fazowego (3.7, #7)
 python3 scripts/porownanie_mcmc.py                          # stary (kołowy) vs nowy MCMC
@@ -149,7 +150,7 @@ pytest tests/test_falsyfikacji.py -q                        # asercje jednostkow
 
 Pełne raporty: `results/RAPORT_FALSYFIKACJI_2026.md`, `results/WERYFIKACJA_REMEDIOW_2026.md`,
 `results/SGWB_STRUNY_2026.md`, `results/FLAVON_TH13_2026.md`, `results/FLAVON_SIEC_2026.md`,
-`results/LEPTOGENEZA_POSREDNIA_2026.md`, `results/SEESAW_TEKSTURA_2026.md`,
+`results/LEPTOGENEZA_POSREDNIA_2026.md`, `results/SEESAW_TEKSTURA_2026.md`, `results/SEESAW_3NR_2026.md`,
 szczegóły w `docs/TESTY-manifest.md` (§12).
 
 ---
@@ -194,6 +195,7 @@ spin10-toe/
 │   ├── flavon_theta13.py                 # Flavon mechanism for θ13 (4.3, KOREKTA #3)
 │   ├── flavon_siec.py                   # r = Fano from network (4.3, KOREKTA #3b)
 │   ├── seesaw_tekstura.py               # Single-source seesaw: η_B+m_ν+m_ββ (#6c)
+│   ├── seesaw_3nr.py                     # Full 3×N_R texture (Casas-Ibarra, #6d)
 │   ├── porownanie_mcmc.py                # Old (circular) vs new (flat) MCMC comparison
 │   └── publikacja_*_obliczenia.py        # Pub. I–VI standalone calculations
 ├── tests/

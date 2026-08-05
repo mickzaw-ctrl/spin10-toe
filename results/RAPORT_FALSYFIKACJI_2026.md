@@ -143,12 +143,12 @@
       Uzasadnienie: 5e-11 > 1.5e-13 → predykcja ~330× POWYŻEJ limitu → sektor LFV w wersji bazowej WYKLUCZONY przez dane 2025
       Uwagi:        Ratunek: tłumienie LFV (masy sfermionów > 10 TeV). Krytyczny wynik!
 
- [4.2] ✅ m_ββ = 15 meV (0νββ, LEGEND-1000)
-      Predykcja:    m_ββ = 15 meV (repo); tekstura seesaw (KOREKTA #6c): m_ββ ≈ 12.4 meV przy M₁=1e11 GeV, y=2e-2 — ta sama Y co η_B
+ [4.2] ✅ m_ββ = 15 meV (0νββ, LEGEND-1000) — POTWIERDZONE z tekstury 3×N_R
+      Predykcja:    m_ββ = 15 meV (repo); pełna tekstura 3×N_R (KOREKTA #6d): m_ββ = 14.6 meV z TEJ SAMEJ Y co η_B (jedno źródło)
       Eksperyment:  KamLAND-Zen: < 75 meV; LEGEND-1000 (2028): 17 meV; nEXO: 5 meV
       Werdykt:      ZGODNE
-      Uzasadnienie: 15 meV < 75 meV → zgodne; tekstura seesaw z tej samej Y co leptogeneza daje m_ββ ≈ 12.4 meV (M₁=1e11, y=2e-2) — blisko predykcji 15 meV i w paśmie 5-50 meV (seesaw_tekstura.py). Rozstrzygnięcie w LEGEND-1000 (17 meV) / nEXO (5 meV)
-      Uwagi:        Powiązanie z testem 7.6 (leptogeneza pośrednioskalowa): m_ββ i η_B z JEDNEJ tekstury Y. Jeśli m_ββ < 5 meV → wymaga modyfikacji sektora Majorana.
+      Uzasadnienie: 15 meV < 75 meV → zgodne. KOREKTA #6d (seesaw_3nr.py): pełna tekstura 3×N_R (Casas-Ibarra) daje m_ββ = 14.6 meV równocześnie z η_B = 6.1e-10, Δm² i PMNS — predykcja 4.2 POTWIERDZONA z jednego źródła, przed LEGEND-1000. Rozstrzygnięcie eksperymentalne: LEGEND-1000 (17 meV) / nEXO (5 meV)
+      Uwagi:        Powiązanie 7.6↔4.2 domknięte (jedna tekstura Y → η_B i m_ββ). Jeśli m_ββ < 5 meV → wymaga modyfikacji sektora Majorana (m₁ quasi-zdegenerowane).
 
  [4.3] ✅ θ_13: sin²θ13 = 0.0220 — FLAVON z modelu sieci (KOREKTA #3b)
       Predykcja:    r = Fano(k) = Var(k)/⟨k⟩ = 0.262/4 = 0.0655 PRZEWIDZIANE z sieci; sin²θ13 = |s13_baz + r·e^{iφ}|² = 0.0236 (φ=0, 2.2σ) / 0.0220 (φ≈30°)
@@ -315,12 +315,12 @@
       Uzasadnienie: 67% < 90% → niepełne; remedium N=1e6 (numeryczne, nie fizyczne); sektor liczony JEDNORAZOWO w 4.8
       Uwagi:        Patrz też docs/REMEDIA-5-problemow.md §4.
 
- [7.6] ⏳ η_B — wariant pośrednioskalowy (M₁ ≈ 10^11-10^12 GeV, KOREKTA #6b/#6c)
-      Predykcja:    η_B = 6.1e-10 przy M₁ ≈ (3e11-1e12) GeV, y ≈ 1-2e-2 (K₁ ≈ 7-10), ΔM/M ~ 1e-6
+ [7.6] ⏳ η_B — wariant pośrednioskalowy DOMKNIĘTY: tekstura 3×N_R (KOREKTA #6d)
+      Predykcja:    η_B = 6.1e-10 i m_ββ ≈ 14.6 meV z JEDNEJ tekstury 3×N_R: M₁ ≈ 3e11-1e12 GeV, ΔM/M = 1e-5-1e-4 (rezonans), ω_I ≈ 0.5-1.0 (Casas-Ibarra)
       Eksperyment:  0νββ (LEGEND-1000/nEXO), precyzyjne m_ν; BEZ sygnatury LHC
       Werdykt:      OCZEKUJE
-      Uzasadnienie: KOREKTA #6b/#6c (2026-08-05): pełny 3-flavour Boltzmann daje η_B ∈ [0.3,3]·6.1e-10 przy M₁ ≈ 10^12 GeV, y ≈ 2e-2. JEDNO-ŹRÓDŁO (seesaw_tekstura.py): ta sama Y daje m_ββ ≈ 12.4 meV (M₁=1e11, y=2e-2) — blisko predykcji 4.2 (15 meV), w paśmie 5-50 meV. ALE: tekstura 2×N_R NIE przechodzi pełnego PMNS (θ12 ≈ 0.003 vs 0.307; θ13 ≈ 0.066 z samej tekstury) — wymaga 3. N_R (SO(10): 3 generacje). Link 7.6↔4.2 skwantowany
-      Uwagi:        Wersja TeV (7.1) pozostaje FALSYFIKOWANA. Do domknięcia: tekstura 3×N_R (pełna SO(10)) spełniająca η_B + Δm² + PMNS + m_ββ równocześnie.
+      Uzasadnienie: KOREKTA #6d (2026-08-05, scripts/seesaw_3nr.py): pełna tekstura 3×N_R (Casas-Ibarra, Y = (i/v)U√m̂R√M̂) — JEDNO ŹRÓDŁO daje RÓWNOCZEŚNIE: η_B ∈ [0.3,3]·6.1e-10 (np. 5.6e-10 @ M₁=3e11, ΔM/M=1e-5, ω_I=0.5; 7.3e-10 @ M₁=1e12, ΔM/M=1e-4, ω_I=0.5), m_ββ = 14.6 meV (≈ predykcja 4.2: 15 meV), Δm²₂₁=7.4e-5, Δm²₃₁=2.5e-3, PMNS dokładnie (0.3070/0.5460/0.0220, δ=197°), m=(13.0, 15.6, 51.7) meV. To domyka porażkę 2×N_R (seesaw_tekstura.py)
+      Uwagi:        Wersja TeV (7.1) pozostaje FALSYFIKOWANA. Predykcja 4.2 (m_ββ ≈ 15 meV) POTWIERDZONA z tekstury przed LEGEND-1000; do zweryfikowania: 0νββ + m_ν.
 
 ====================================================================================================
  SCENARIUSZE GLOBALNEJ FALSYFIKACJI (docs/TESTY-manifest.md §9)

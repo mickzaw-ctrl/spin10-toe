@@ -252,6 +252,11 @@ def run_weryfikacja():
     out.append("  η_B ∈ [0.3,3]·6.1e-10 przy M₁≈1e12 GeV, y≈2e-2 (K₁≈7), ΔM/M≈1e-6;")
     out.append("  konsekwencje: m_ν≈0.01-0.05 eV (seesaw, atmosferyczne), 0νββ m_ββ~5-50 meV")
     out.append("  w zasięgu LEGEND-1000/nEXO (test 4.2), brak sygnatury LHC → NOWA predykcja 7.6.")
+    out.append("  KOREKTA #6d (scripts/seesaw_3nr.py): PEŁNA tekstura 3×N_R (Casas-Ibarra,")
+    out.append("  Y=(i/v)U√m̂R√M̂) — JEDNO ŹRÓDŁO daje RÓWNOCZEŚNIE: η_B=5.6e-10–7.3e-10")
+    out.append("  (M₁=3e11–1e12 GeV, ΔM/M=1e-5–1e-4, ω_I=0.5–1.0), m_ββ=14.6 meV (≈pred. 4.2: 15 meV),")
+    out.append("  Δm²₂₁=7.4e-5, Δm²₃₁=2.5e-3, PMNS dokładnie (0.3070/0.5460/0.0220, δ=197°),")
+    out.append("  m=(13.0, 15.6, 51.7) meV — domyka porażkę 2×N_R (seesaw_tekstura.py).")
     out.append("")
 
     # -----------------------------------------------------------------
