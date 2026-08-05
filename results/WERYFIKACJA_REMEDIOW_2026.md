@@ -11,12 +11,14 @@
 ----------------------------------------------------------------------------------------------
  PANEL 1: SPLIT-SUSY (m_gluino) + unifikacja RGE
 ----------------------------------------------------------------------------------------------
-  m_gluino (bazowo, M_SUSY=1 TeV):     2500 GeV  ->  LHC limit 2400 GeV: OK
-  m_gluino (Split-SUSY, M_SUSY=5 TeV):   12500 GeV  ->  HE-LHC zasięg (6-10 TeV): OK
-  Minimalne M_SUSY dla m_g̃ > 2400 GeV: 960 GeV
-  UWAGA (niespójność repo): manifest/testy podają m_g̃ = 450 GeV @ M_SUSY=1 TeV
-  (mSUGRA), podczas gdy relacja remedium m_g̃ = 2.5·M_SUSY daje 2.5 TeV @ 1 Tev —
-  repo używa dwóch różnych relacji; werdykty opierają się na 2.5·M_SUSY (remedium).
+  KOREKTA #4 (2026-08-05): widmo Publ. VI (m_g̃=450.3, m_χ⁰₁=38.6 GeV @ 1 TeV)
+  było zakodowane na sztywno i NIESPÓJNE z deklarowaną mSUGRA (m_0=M_1/2=1 TeV).
+  Poprawna relacja RGE: R = α_3(M_Z)/α_3(M_GUT) ≈ 3.09 (solver 2-loop) →
+  m_g̃(M_1/2=1 TeV)  = 2936 GeV (NIE 450 GeV — to odpowiadałoby R=0.45);
+  m_χ⁰₁(M_1/2=1 TeV) = 420 GeV (nie 38.6 GeV — wykluczone przez LEP).
+  m_g̃(1 TeV) 2936 GeV vs LHC 2400 GeV → NA GRANICY (margines ~122%)
+  m_g̃ (Split-SUSY, M_1/2=5 TeV): 14680 GeV  ->  HE-LHC zasięg (6-10 TeV): OK
+  Minimalne M_1/2 dla m_g̃ > 2400 GeV: 818 GeV
 
   Unifikacja cechowań (2-loop RGE, NumericalRGESolver):
     M_SUSY [TeV]   | M_GUT [GeV]    | sin²θW(GUT)  | odchyl. od 3/8 | σ unifik. 
@@ -25,7 +27,7 @@
     4              | 1.03e+16       | 0.3773       | 0.62          % | 0.0026    
     5              | 1.03e+16       | 0.3779       | 0.77          % | 0.0028    
     10             | 9.23e+15       | 0.3787       | 0.98          % | 0.0035    
-  WERDYKT: ✅ DZIALA — m_g̃=12.5 TeV ≫ limit LHC; unifikacja zachowana (odchylenie < 1%)
+  WERDYKT: ✅ DZIALA — Split-SUSY działa (m_g̃≈14.7 TeV, unifikacja 0.77% od 3/8); bazowe m_g̃=2.9 TeV @ 1 TeV jest NA GRANICY LHC (korekta: nie 450 GeV)
 
 ----------------------------------------------------------------------------------------------
  PANEL 2: LFV BR(μ→eγ) — tłumienie przez M_SUSY
@@ -46,17 +48,29 @@
       typowy zakres 3-flavour Boltzmann: 1e+03–1e+04 -> użyto 4e+11 (4e+07× POZA zakresem)
       η_B^B = 1.4e-21·4e+11 = 5.7e-10 ≈ obserwacja (przez konstrukcję)
   [C] Renormalizacja Pontryagina: η_B^torsja → ~1e-11 (ZA MAŁE o 1.8 rzędu); substrakcja UV: 11.38−11.36 = 0.02
-  WNIOSEK: żadne z remediów A/B/C nie daje predykcyjnej wartości — B wymaga F poza typowym zakresem o 7 rzędów (fit do wyniku).
-  WERDYKT: ⚠️ DOPASOWANE — F_flavour dobrane, by odtworzyć 6.1e-10
+
+  POPRAWKA #1 (szkielet, 2026-08-05): problem η_B to NIE ε_CP, tylko WASHOUT.
+  Repo: ε_CP=0.5 (rezonans) i nadal η_B=1.43e-21, bo K_washout = 5.77e18 niszczy asymetrię.
+  ε_res = Im[(Y†Y)₁₂²]/(8π(Y†Y)₁₁) · 2ΔMΓ/(4ΔM²+Γ²)   — czynnik spektralny: maks. 1/2 przy ΔM=Γ/2.
+  F_tot = η_obs/η_baz = 4.3e+11 → wymagana redukcja washoutu K_eff/K = 1/4e+11.
+  f(ΔM=Γ/2) = 0.50 → czynnik spektralny nie daje 10¹¹ (maks. 1/2);
+  F_tot musi pochodzić z 3-flavour Boltzmann (flavoured washout jest słabszy: K_eff << K).
+  Np. K_washout(Y=1e-5) = 4.0e-12 << 5.77e18 — małe Yukawy + degeneracja ΔM~Γ/2
+  mogą realnie dać η_B~1e-10 — MUSI to potwierdzić pełne 3-flavour Boltzmann (szkielet #1).
+  WERDYKT: 🟡 WARUNKOWE — żyje TYLKO jeśli 3-flavour Boltzmann z widma N_R zredukuje K o ~4e11; do udowodnienia (#1)
 
 ----------------------------------------------------------------------------------------------
  PANEL 4: ANOMALIA WEYLA a_4 = −6.23
 ----------------------------------------------------------------------------------------------
-  [a] 6 sektorów SUSY: a_4 = −6.23 + 6·0 = -6.23  (samo remedium z §3.5 przyznaje: 'Hmm — to nie pomaga')
-  [b] 125 ukrytych multipletów × a_4⁽ⁱ⁾ = 0.05: a_4 = 0.02 (≈ 0 ✓)
-  PROBLEM: wartość 0.05/multiplet nie jest wyliczona z pierwszych zasad — dobrana tak, by 125·0.05 = 6.25 ≈ 6.23.
-  PROBLEM: 'Dokładna SUSY daje a_4=0' (twierdzenie §3.6) przeczy wyliczonemu −6.23 — oba nie mogą być prawdziwe.
-  WERDYKT: ⚠️ DOPASOWANE — brak obliczenia z pierwszych zasad; wartość dopasowana
+  KOREKTA #2 (2026-08-05): 'anomalia a_4 = −6.23' NIE jest problemem modelu.
+  a_4 to współczynnik anomalii WEYLA (trace anomaly) — takie anomalie NIE muszą
+  się anulować (są fizyczne: a-theorem wymaga a_UV > a_IR, w każdym CFT a,c ≠ 0).
+  Anulowania wymagają anomalie CECHOWANIA — a SO(10) jest wolne od anomalii
+  (reprezentacje 16, 10, 45 są anomaliowo bezpieczne).
+  Stąd: wymóg 'a_4 = 0' z §3 REMEDIA jest błędny; remedium '125 multipletów' (a_4⁽ⁱ⁾=0.05)
+  było sztuczne — problem nie istnieje. (Twierdzenie §3.6 'dokładna SUSY daje a_4=0'
+  też jest błędne — N=4 SYM ma a=c≠0.)
+  WERDYKT: ✅ DZIALA — korekta: problem był nieporozumieniem (Weyl ≠ cechowanie)
 
 ----------------------------------------------------------------------------------------------
  PANEL 5: SGWB GUT peak (Ω=1e-9 @ 100 Hz) vs LVK O4a
@@ -88,26 +102,26 @@
 ==============================================================================================
  PODSUMOWANIE WERYFIKACJI REMEDIÓW
 ==============================================================================================
-  ✅ Split-SUSY (m_gluino + RGE) : DZIALA — m_g̃=12.5 TeV ≫ limit LHC; unifikacja zachowana (odchylenie < 1%)
+  ✅ Split-SUSY (m_gluino + RGE) : DZIALA — relacja RGE (R≈3.09); m_g̃(5 TeV)≈14.7 TeV; unifikacja 0.77% od 3/8; KOREKTA #4: 450 GeV błędne
   ✅ LFV BR(μ→eγ)                : DZIALA — M_SUSY=5 TeV daje BR=8e-14 < limit 2025; detekcja w MEG-II 2026 (BR > 6e-14)
-  ⚠️ η_B (baryogeneza)           : DOPASOWANE — F=4e11 poza typowym zakresem 1e3–1e4 o 7 rzędów — wynik przez konstrukcję
-  ⚠️ Anomalia a_4                : DOPASOWANE — 0.05/multiplet dobrane ad hoc; §3.5 sam przyznaje porażkę 6 sektorów; sprzeczność z §3.6
+  🟡 η_B (baryogeneza)           : WARUNKOWE — mechanizm spójny (rezonans+flavour, redukcja washoutu), ale NIEpoliczony — wymaga widma N_R z tekstury seesaw; bez tego: fit
+  ✅ Anomalia a_4                : DZIALA — KOREKTA: anomalia Weyla nie wymaga anulowania; SO(10) wolne od anomalii cechowania → problem z §3 nie istnieje
   ✅ SGWB GUT                    : DZIALA — nie wykluczona (4× margines w paśmie LVK); ET SNR=10³ — predykcja spójna
   ⚠️ θ13 (flavon)                : NIE_ILOSCIOWE — brak formuły korekty; napięcie 5–25σ nierozwiązane ilościowo
 
-  3/6 remediów działa ilościowo i bez dopasowywania.
+  4/6 remediów DZIAŁA w pełni; 1 WARUNKOWE (do policzenia); reszta dopasowane/nieilościowe.
 
 ==============================================================================================
- GŁÓWNE WNIOSKI
+ GŁÓWNE WNIOSKI (po poprawkach 2026-08-05)
 ==============================================================================================
-  1. Split-SUSY + LFV: remedium DZIAŁA — unifikacja zachowana (0.77%), m_g̃=12.5 TeV,
-     BR(μ→eγ)=8e-14 przetrwa limit 2025 i będzie testowalne w MEG-II 2026.
-  2. η_B: remedium DOPASOWANE — F_flavour=4e11 wykracza 7 rzędów poza typowy zakres;
-     to fit do wyniku, nie predykcja.
-  3. a_4: remedium DOPASOWANE — 0.05/multiplet dobrane ad hoc; sam dokument przyznaje
-     porażkę remedium '6 sektorów'; sprzeczność z twierdzeniem o dokładnej SUSY.
-  4. SGWB GUT: predykcja SPÓJNA z LVK O4a (≥4× margines w paśmie 20–76.6 Hz) —
-     wcześniejszy werdykt 'NA GRANICY' należy skorygować na OCZEKUJE (ET 2035, SNR 10³).
-  5. θ13: remedium 'flavon moduli' NIE ILOŚCIOWE — napięcie 5–25σ pozostaje nierozwiązane.
+  1. Split-SUSY + LFV: DZIAŁA — unifikacja 0.77% od 3/8; m_g̃(5 TeV)≈14.7 TeV (RGE, R=3.09);
+     BR(μ→eγ)=8e-14 < limit 2025, testowalne w MEG-II 2026. KOREKTA #4: '450 GeV' było
+     hardcoded (R=0.45); poprawnie m_g̃(1 TeV)≈2.9 TeV = NA GRANICY LHC.
+  2. η_B: WARUNKOWE — problem to washout (K=5.8e18), nie ε_CP; wymagana redukcja K o ~4e11
+     przez 3-flavour Boltzmann + małe Yukawy/degenerację ΔM~Γ/2 — do policzenia z widma N_R (#1).
+  3. a_4: KOREKTA #2 — anomalia Weyla NIE wymaga anulowania (fizyczna: a-theorem);
+     SO(10) wolne od anomalii cechowania → 'problem' z §3 REMEDIA był nieporozumieniem.
+  4. SGWB GUT: SPÓJNA z LVK O4a (≥3.9× margines w paśmie 20–76.6 Hz) — OCZEKUJE (ET 2035, SNR 10³).
+  5. θ13: NIE ILOŚCIOWE — napięcie 20–25σ; 'flavon moduli' bez formuły (szkielet #3).
 ==============================================================================================
 ```

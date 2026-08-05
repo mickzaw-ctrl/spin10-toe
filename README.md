@@ -116,19 +116,25 @@ eksperymentalnym (stan: sierpień 2026) — Planck PR4, MEG-II 2025, Super-K, AT
 python3 tests/test_falsyfikacji.py                          # raport w terminalu
 python3 tests/test_falsyfikacji.py --report results/RAPORT_FALSYFIKACJI_2026.md
 python3 scripts/weryfikacja_remediow.py                     # weryfikacja remediów P1
+python3 scripts/falsyfikacja_bayes.py                       # MCMC (płaskie priors + dane 2026)
 pytest tests/test_falsyfikacji.py -q                        # asercje jednostkowe
 ```
 
-**Werdykt (2026-08-05):** ✅ 8 ZGODNE · ✓ 10 POTWIERDZONE · ⏳ 11 OCZEKUJE ·
-🟠 2 NA GRANICY · ⚠️ 4 NAPIĘCIE · ❌ 6 WYKLUCZONE (41 wierszy).
+**Werdykt (2026-08-05):** ✅ 9 ZGODNE · ✓ 10 POTWIERDZONE · ⏳ 11 OCZEKUJE ·
+🟠 4 NA GRANICY (3 sektory) · ⚠️ 4 NAPIĘCIE (3 sektory) · ❌ 3 WYKLUCZONE (41 wierszy / 39 sektorów).
 
 - **Globalne kryteria obalenia (§9.1 manifestu) NIE są spełnione** — model formalnie niesfalsyfikowany,
   wszystkie decydujące pomiary przypadają na lata 2030–2035.
-- **Wersja bazowa częściowo sfalsyfikowana**: BR(μ→eγ)=5e-11 (~330× ponad limit MEG-II),
-  m_gluino=450 GeV (LHC >2.4 TeV), sin²θ₁₃ (20–25σ, nie 5σ!), η_B (za mało o 11 rzędów), anomalia a₄=−6.23.
-- **Remedia (weryfikacja ilościowa)**: Split-SUSY + LFV **działają** (unifikacja 0.77% od 3/8,
-  BR(μ→eγ)=8e-14 < limit 2025); η_B i a₄ to **fit do wyniku** (F=4.3e11 poza zakresem 3-flavour o 7 rzędów;
-  a₄⁽ⁱ⁾=0.05 dobrane ad hoc); θ₁₃ „flavon moduli" — **bez formuły ilościowej**.
+- **Wersja bazowa — 3 sektory WYKLUCZONE**: BR(μ→eγ)=5e-11 (~330× ponad limit MEG-II),
+  sin²θ₁₃ (20–25σ, nie 5σ!), η_B (za mało o 11 rzędów).
+- **KOREKTY 2026 (poprawa modelu)**: m_gluino „450 GeV" było hardcoded — relacja RGE (R=3.09)
+  daje 2.9 TeV @ 1 TeV (na granicy LHC, nie wykluczone); a₄=−6.23 to anomalia **Weyla**, która
+  nie wymaga anulowania (SO(10) wolne od anomalii cechowania) — „problem" był nieporozumieniem.
+- **Remedia (weryfikacja ilościowa)**: Split-SUSY + LFV + a₄ **działają**; η_B **warunkowe**
+  (washout K=5.8e18 — wymagana redukcja ~4e11 przez 3-flavour Boltzmann, do policzenia z widma N_R);
+  θ₁₃ „flavon moduli" — **bez formuły ilościowej**.
+- **MCMC bayesowskie (płaskie priors)**: przetrwanie tylko przy M_SUSY ≈ 6–24 TeV (mediana 13 TeV);
+  θ₁₃ to stały deficyt 20σ, niezależny od parametrów.
 
 Pełne raporty: `results/RAPORT_FALSYFIKACJI_2026.md`, `results/WERYFIKACJA_REMEDIOW_2026.md`,
 szczegóły w `docs/TESTY-manifest.md` (§12).

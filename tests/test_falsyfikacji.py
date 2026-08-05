@@ -182,15 +182,16 @@ TESTS = [
     ),
     dict(
         id="3.6", kategoria="silne", krytycznosc="★★★",
-        nazwa="m_gluino: bazowe 450 GeV → WYKLUCZONE; remedium Split-SUSY",
-        pred="bazowo 450 GeV (M_SUSY=1 TeV); po remedium > 2.3 TeV; Split-SUSY 10.6–12.5 TeV",
+        nazwa="m_gluino: KOREKTA #4 — relacja RGE; bazowo na granicy LHC",
+        pred="m_g̃ = R·M_1/2, R≈3.09 (RGE 2-loop): 2.9 TeV @ 1 TeV; 14.7 TeV @ 5 TeV (Split-SUSY)",
         eksperyment="ATLAS/CMS Run 2: m_g̃ > ~2.4 TeV; HL-LHC do 2.5 TeV; HE-LHC do 6 TeV",
-        status=FAIL,
-        czemu="450 GeV < 2400 GeV → WERSJA BAZOWA WYKLUCZONA; ratuje ją wyłącznie remedium M_SUSY > 4 TeV "
-              "(m_g̃ > 2.3 TeV, w zasięgu); weryfikacja 2026: unifikacja przy M_SUSY=5 TeV zachowana "
-              "(sin²θ_W=0.3779, 0.77% od 3/8)",
-        uwagi="Uwaga: relacja remedium m_g̃=2.5·M_SUSY jest NIESPÓJNA z 450 GeV @ 1 TeV (dawałaby 2.5 TeV) — "
-              "repo używa dwóch relacji. Jeśli brak SUSY do 6 TeV (HE-LHC) → falsyfikacja (warunek 6).",
+        status=EDGE,
+        czemu="KOREKTA #4 (2026-08-05): '450 GeV @ 1 TeV' z Publ. VI było hardcoded i NIESPÓJNE "
+              "z deklarowaną mSUGRA (odpowiadałoby R=0.45, a RGE daje R≈3.09). Poprawnie: "
+              "m_g̃(1 TeV) ≈ 2.9–3.1 TeV > 2400 GeV → NA GRANICY LHC (margines ~20%); "
+              "m_g̃(5 TeV) ≈ 14.7 TeV → bezpieczne (HE-LHC); unifikacja 0.77% od 3/8 zachowana",
+        uwagi="Jedyna spójna relacja: src/remedia_obliczenia.m_gluino (RGE). "
+              "Jeśli brak SUSY do 6 TeV (HE-LHC) → falsyfikacja (warunek 6).",
     ),
     dict(
         id="3.7", kategoria="silne", krytycznosc="★★★",
@@ -440,24 +441,26 @@ TESTS = [
     ),
     dict(
         id="7.3", kategoria="remedium", krytycznosc="⚠️",
-        nazwa="Anomalia a_4 = −6.23",
-        pred="a_4 = −6.23 ≠ 0",
-        eksperyment="Wymóg: a_4 = 0",
-        status=FAIL,
-        czemu="Niezgodność z anulowaniem anomalii; remedium '6 sektorów SUSY' wg §3.5 sam nie działa "
-              "(−6.23+6·0=−6.23); '125 multipletów' wymaga dobranego ad hoc a_4⁽ⁱ⁾=0.05 — "
-              "weryfikacja 2026: brak obliczenia z pierwszych zasad",
-        uwagi="Bez remedium model niespójny.",
+        nazwa="Anomalia a_4 = −6.23 — KOREKTA #2 (nie jest problemem)",
+        pred="a_4 = −6.23 (anomalia Weyla)",
+        eksperyment="Wymóg repo: a_4 = 0 (błędny)",
+        status=PASS,
+        czemu="KOREKTA #2 (2026-08-05): a_4 to anomalia WEYLA (trace anomaly) — takie anomalie NIE "
+              "wymagają anulowania (są fizyczne: a-theorem a_UV>a_IR; w każdym CFT a,c≠0). "
+              "Anulowania wymagają anomalie CECHOWANIA — SO(10) jest wolne od anomalii "
+              "(reprezentacje 16/10/45 bezpieczne). Wymóg 'a_4=0' z §3 REMEDIA był błędny; "
+              "remedium '125 multipletów' było sztuczne",
+        uwagi="Patrz src/remedia_obliczenia.a4_weyla_czy_anulowac().",
     ),
     dict(
         id="7.4", kategoria="remedium", krytycznosc="⚠️",
         nazwa="m_gluino — remedium Split-SUSY (sektor = 3.6)",
-        pred="bazowo 450 GeV → remedium m_g̃ = 12.5 TeV (M_SUSY=5 TeV)",
+        pred="m_g̃ = R·M_1/2 (R≈3.09): 2.9 TeV @ 1 TeV → 14.7 TeV @ 5 TeV",
         eksperyment="LHC > 2.4 TeV; HE-LHC do 6–10 TeV",
-        status=FAIL,
-        czemu="WERSJA BAZOWA wykluczona (450 GeV < 2400 GeV); remedium działa ilościowo "
-              "(unifikacja 0.77% od 3/8) — wiersz zgodny ze strukturą §6 manifestu; "
-              "sektor liczony JEDNORAZOWO w 3.6",
+        status=EDGE,
+        czemu="KOREKTA #4: '450 GeV' było hardcoded (R=0.45, niespójne z mSUGRA); RGE daje "
+              "m_g̃(1 TeV)≈2.9 TeV → NA GRANICY LHC; remedium Split-SUSY (5 TeV) → 14.7 TeV bezpieczne; "
+              "wiersz zgodny ze strukturą §6 manifestu, liczony JEDNORAZOWO w 3.6",
         uwagi="Patrz też scripts/weryfikacja_remediow.py (PANEL 1).",
     ),
     dict(
@@ -680,7 +683,7 @@ def formatuj_raport(wyniki=None):
                    "(żaden warunek obalenia z §9 nie jest spełniony).")
     elif n_fail > 0:
         werdykt = ("🔶 MODEL CZĘŚCIOWO FALSYFIKOWANY W WERSJI BAZOWEJ — "
-                   f"{len(fail_ids)} unikalnych sektorów wykluczonych przez dane ({', '.join(fail_ids)}; "
+                   f"{len(fail_ids)} unikalne sektory wykluczone przez dane ({', '.join(fail_ids)}; "
                    f"wiersze {', '.join(DUPLIKATY)} dublują sektory 3.6/4.8); "
                    "globalne kryteria obalenia (§9.1) NIE są spełnione. "
                    "Przetrwanie zależy od remediów (Split-SUSY, flavour effects, dodatkowe multiplety).")
@@ -692,17 +695,17 @@ def formatuj_raport(wyniki=None):
     out.append("  Uczciwe zastrzeżenia:")
     out.append("   1. BR(μ→eγ) = 5e-11 jest ~330× powyżej limitu MEG-II (1.5e-13, 2025) —")
     out.append("      sektor LFV w wersji bazowej WYKLUCZONY (remedium: M_SUSY ≥ 4.3 TeV).")
-    out.append("   2. m_gluino = 450 GeV (M_SUSY = 1 TeV) wykluczone przez LHC (>2.4 TeV) —")
-    out.append("      przetrwa wyłącznie Split-SUSY (M_SUSY > 4 TeV); relacja 2.5·M_SUSY z remedium")
-    out.append("      jest niespójna z 450 GeV @ 1 TeV (dawałaby 2.5 TeV).")
-    out.append("   3. Naiwna leptogeneza (η_B = 1.4e-21) za mała o 11 rzędów — remedium 'flavour effects'")
-    out.append("      wymaga F = 4.3e11, tj. 7 rzędów POZA typowym zakresem 1e3–1e4 (fit do wyniku).")
+    out.append("   2. m_gluino: KOREKTA #4 — '450 GeV @ 1 TeV' (Publ. VI) było hardcoded i niespójne")
+    out.append("      z mSUGRA (R=0.45 vs RGE R≈3.09); poprawnie m_g̃(1 TeV)≈2.9 TeV = NA GRANICY LHC;")
+    out.append("      Split-SUSY (5 TeV) → 14.7 TeV bezpieczne. Jedyna relacja: RGE (remedia_obliczenia).")
+    out.append("   3. Naiwna leptogeneza (η_B = 1.4e-21) za mała o 11 rzędów — remedium wymaga")
+    out.append("      F = 4.3e11, tj. ΔM/M ~ 1e-12 (rezonans ekstremalny) — do wyprowadzenia z widma N_R (#1).")
     out.append("   4. SGWB GUT (1e-9 @ 100 Hz): 3.9× poniżej limitu LVK O4a w paśmie 20–76.6 Hz —")
     out.append("      nie wykluczona, ale NIE testowalna dziś (korekta werdyktu; ET 2035 da SNR 10³).")
     out.append("   5. sin²θ13 = 0.0042–0.0078 vs 0.0220 — napięcie 20–25σ (nie 5σ!),")
     out.append("      remedium 'flavon moduli' bez formuły — sektor WYKLUCZONY w wersji bazowej.")
-    out.append("   6. Anomalia a_4 = −6.23: remedium '6 sektorów' nie działa (−6.23); '125 multipletów'")
-    out.append("      wymaga dobranego ad hoc a_4⁽ⁱ⁾ = 0.05 — brak obliczenia z pierwszych zasad.")
+    out.append("   6. a_4 = −6.23: KOREKTA #2 — to anomalia WEYLA, która NIE wymaga anulowania;")
+    out.append("      SO(10) wolne od anomalii cechowania → 'problem' z §3 REMEDIA był nieporozumieniem.")
     out.append("")
     out.append(linia())
     out.append(" DANE: predykcje wg docs/TESTY-manifest.md; limity eksperymentalne wg stanu na")
@@ -759,19 +762,24 @@ def test_br_mu_e_gamma_falsyfikacja():
     assert _status("4.1") == FAIL
 
 
-def test_m_gluino_bazowe_falsyfikacja():
-    """m_gluino=450 GeV musi być wykluczone przez LHC >2.4 TeV."""
-    assert _status("3.6") == FAIL
+def test_m_gluino_korekta_rge():
+    """KOREKTA #4: m_g̃ z relacji RGE (R≈3.09) → 2.9 TeV @ 1 TeV = NA GRANICY, nie FAIL."""
+    assert _status("3.6") == EDGE
+
+
+def test_a4_korekta_weyla():
+    """KOREKTA #2: anomalia Weyla nie wymaga anulowania → PASS, nie FAIL."""
+    assert _status("7.3") == PASS
 
 
 def test_eta_b_leptogeneza_falsyfikacja():
-    """Naiwna leptogeneza η_B=1.4e-21 musi być wykluczona."""
+    """Naiwna leptogeneza η_B=1.4e-21 musi być wykluczona (do rozstrzygnięcia przez #1)."""
     assert _status("7.1") == FAIL
 
 
 def test_scenariusze_obalenia_niespelnione():
     """Żaden z 6 warunków obalenia (§9.1) nie jest dziś spełniony."""
-    assert all(stan == "niespełniony" for _, _, stan, _ in FALSYFIKACJA_9_1)
+    assert all(stan == "niespełniony" for _, _, stan in FALSYFIKACJA_9_1)
 
 
 def test_brak_globalnej_falsyfikacji_manifest():
@@ -789,11 +797,11 @@ def test_nowe_wiersze_konfrontacji():
 
 def test_wiersze_remedium_struktura():
     """Kategoria 7 = 5 problemów §6 manifestu; 7.4/7.5 dublują 3.6/4.8."""
-    assert _status("7.4") == FAIL      # m_gluino remedium (dup 3.6)
+    assert _status("7.4") == EDGE      # m_gluino remedium (dup 3.6, po korekcie RGE)
     assert _status("7.5") == TENSION   # holografia remedium (dup 4.8)
     assert DUPLIKATY == {"7.4": "3.6", "7.5": "4.8"}
     wyniki = run_all()
-    assert unikalne_fail_ids(wyniki) == ["3.6", "4.1", "4.3", "7.1", "7.3"]
+    assert unikalne_fail_ids(wyniki) == ["4.1", "4.3", "7.1"]
 
 
 def test_theta13_falsyfikacja():

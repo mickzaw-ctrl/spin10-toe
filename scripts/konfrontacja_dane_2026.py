@@ -156,13 +156,16 @@ def run_konfrontacje():
     
     print(f"\n   >>> STATUS 2026 (wg zautomatyzowanego testu falsyfikacji) <<<")
     print(f"   - Model NIE jest globalnie sfalsyfikowany: zadne z kryteriow obalenia (manifest §9.1) nie jest spelnione.")
-    print(f"   - ALE 5 unikalnych sektorow WERSJI BAZOWEJ jest wykluczonych przez dane 2025/2026:")
-    print(f"     BR(mu->e gamma)=5e-11 (MEG-II: <1.5e-13), m_gluino=450 GeV (LHC: >2.4 TeV),")
+    print(f"   - 3 unikalne sektory WERSJI BAZOWEJ wykluczone przez dane 2025/2026:")
+    print(f"     BR(mu->e gamma)=5e-11 (MEG-II: <1.5e-13),")
     print(f"     sin2 theta_13 = 0.0042-0.0078 vs 0.022 (20-25 sigma, nie 5!),")
-    print(f"     leptogeneza naiwna eta_B=1.4e-21 (obserwacja 6.1e-10), anomalia a_4 = -6.23.")
-    print(f"   - Przetrwanie zalezy od remediow (Split-SUSY M_SUSY>4 TeV, flavour effects, dodatkowe multiplety);")
+    print(f"     leptogeneza naiwna eta_B=1.4e-21 (obserwacja 6.1e-10).")
+    print(f"   - KOREKTY 2026 (poprawa modelu): m_gluino '450 GeV' bylo hardcoded — relacja RGE")
+    print(f"     (R=3.09) daje 2.9 TeV @ 1 TeV (NA GRANICY, nie wykluczone); a_4 to anomalia Weyla,")
+    print(f"     ktora NIE wymaga anulowania (SO(10) wolne od anomalii cechowania).")
+    print(f"   - Przetrwanie zalezy od remediow (Split-SUSY M_SUSY>4 TeV, flavour effects, delta_M/M~1e-12);")
     print(f"     weryfikacja ilosciowa (scripts/weryfikacja_remediow.py): Split-SUSY i LFV DZIALAJA,")
-    print(f"     eta_B i a_4 to DOPASOWANIE do wyniku, theta_13 bez formuly (NIE_ILOSCIOWE).")
+    print(f"     eta_B warunkowo (rezonans ekstremalny), theta_13 bez formuly (NIE_ILOSCIOWE).")
     print("="*80)
 
     # =========================================================================

@@ -180,6 +180,13 @@
 | **JEŚLI $>2.3$ TeV**: | Spin(10) SUSY OK |
 | **JEŚLI brak SUSY do 6 TeV**: | Falsyfikacja |
 
+> **Korekta #4 (2026-08-05):** stara predykcja bazowa „$m_{\tilde{g}}=450$ GeV @ 1 TeV"
+> (Publ. VI) była zakodowana na sztywno i **niespójna z mSUGRA** (odpowiadałaby R=0.45,
+> a RGE daje $R=\alpha_3(M_Z)/\alpha_3(M_{GUT})\approx3.09$). Poprawnie:
+> $m_{\tilde{g}}(1\text{ TeV})\approx2.9$–3.1 TeV — **na granicy LHC** (nie wykluczone),
+> $m_{\tilde{g}}(5\text{ TeV})\approx14.7$ TeV (Split-SUSY, bezpieczne).
+> Jedyna relacja: `src/remedia_obliczenia.m_gluino` (RGE).
+
 ### 3.7. SGWB GUT peak w Einstein Telescope (2035)
 
 | Parametr | Wartość |
@@ -417,37 +424,39 @@ Test jest **zintegrowany z mega-konfrontacją** (`scripts/konfrontacja_dane_2026
 ze strukturą §6, liczone jednorazowo) + 3 dodatkowe eksperymenty z MANIFEST-konfrontacji
 (HE-LHC 3.9, IUPUI 4.9, DECIGO 4.10). Unikalnych sektorów: 39.*
 
-| Status | Liczba | Przykłady |
+| Status | Liczba (wiersze / unikalne sektory) | Przykłady |
 |---|---|---|
-| ✅ ZGODNE | 8 | $f_{NL}^{eq}=14.5$, $r=0.0125$, $n_s$, $\sin^2\theta_W=3/8$, $\tau_p$, $m_{\beta\beta}$ |
-| ✓ POTWIERDZONE | 10 | $N_{gen}=3$, supresja $\ell=2$–$5$, $d_S:2\to4$, $\Omega_a h^2=0.12$, a-theorem |
-| ⏳ OCZEKUJE | 11 | SGWB LISA, SGWB GUT, HE-LHC Split-SUSY, axion 28 neV, $S_{Wald}$, $\varepsilon_{CP}$, gravitino, DECIGO |
-| 🟠 NA GRANICY | 2 | **IUPUI ($\alpha_5 \sim 10^{-6}$ — eksperyment działa już teraz)**, LIV |
-| ⚠️ NAPIĘCIE | 4 | $\eta_B^{torsja}$ (7×), Yukawy, holografia 67% (×2 wiersze) |
-| ❌ WYKLUCZONE | 6 (5 sektorów) | BR(μ→eγ), m_gluino (bazowo), $\theta_{13}$, $\eta_B^{res}$, anomalia $a_4$ |
+| ✅ ZGODNE | 9 / 9 | $f_{NL}^{eq}=14.5$, $r=0.0125$, $n_s$, $\sin^2\theta_W=3/8$, $\tau_p$, $m_{\beta\beta}$, **a₄ (KOREKTA #2)** |
+| ✓ POTWIERDZONE | 10 / 10 | $N_{gen}=3$, supresja $\ell=2$–$5$, $d_S:2\to4$, $\Omega_a h^2=0.12$, a-theorem |
+| ⏳ OCZEKUJE | 11 / 11 | SGWB LISA, SGWB GUT, HE-LHC Split-SUSY, axion 28 neV, $S_{Wald}$, $\varepsilon_{CP}$, gravitino, DECIGO |
+| 🟠 NA GRANICY | 4 / 3 | **m_gluino bazowo (KOREKTA #4: 2.9 TeV @ 1 TeV)**, **IUPUI ($\alpha_5$ — działa teraz)**, LIV |
+| ⚠️ NAPIĘCIE | 4 / 3 | $\eta_B^{torsja}$ (7×), Yukawy, holografia 67% (×2 wiersze) |
+| ❌ WYKLUCZONE | 3 / 3 | BR(μ→eγ), $\theta_{13}$, $\eta_B^{res}$ |
 
-### Kluczowe wnioski
+### Kluczowe wnioski (po poprawkach 2026-08-05)
 
 1. **Globalne kryteria obalenia §9.1 NIE są spełnione** — wszystkie 6 warunków dotyczy
    przyszłych pomiarów (2030–2035) → model formalnie **niesfalsyfikowany**.
-2. **Wersja bazowa jest częściowo sfalsyfikowana przez dane 2025/2026** (5 sektorów):
+2. **Wersja bazowa — 3 sektory WYKLUCZONE przez dane 2025/2026**:
    - BR(μ→eγ) = 5×10⁻¹¹ vs limit MEG-II 1.5×10⁻¹³ (2025) → **~330× powyżej limitu**,
-   - m_gluino = 450 GeV vs LHC > 2.4 TeV → wykluczone,
    - $\sin^2\theta_{13}$ = 0.0042–0.0078 vs 0.0220 → **20–25σ** (nie 5σ jak w §4.3!),
-   - naiwna leptogeneza $\eta_B = 1.4\times10^{-21}$ vs $6.1\times10^{-10}$ → za mało o ~11 rzędów,
-   - anomalia $a_4 = -6.23 \neq 0$ → niespójność bez dodatkowych multipletów.
-3. **Przetrwanie zależy od remediów** — z weryfikacji ilościowej (2026):
-   - **DZIAŁA** (ilościowo, bez dopasowania): Split-SUSY (unifikacja zachowana: $\sin^2\theta_W=0.3779$,
-     0.77% od 3/8 przy $M_{SUSY}=5$ TeV; $m_{\tilde{g}}=12.5$ TeV), LFV ($BR(\mu\to e\gamma)=8\times10^{-14}$
-     < limit 2025, detekcja w MEG-II 2026),
-   - **DOPASOWANE** (fit do wyniku, nie predykcja): $\eta_B$ (wymagany $F_{flavour}=4.3\times10^{11}$
-     — 7 rzędów poza typowym zakresem 10³–10⁴), anomalia $a_4$ (remedium „6 sektorów" wg samego
-     §3.5 nie działa; „125 multipletów" wymaga dobranego ad hoc $a_4^{(i)}=0.05$),
-   - **NIE ILOŚCIOWE**: $\theta_{13}$ — remedium „flavon moduli" istnieje tylko jako nazwa (brak formuły).
-4. **Korekta wcześniejszego werdyktu:** SGWB peak GUT ($\Omega\sim10^{-9}$ @ 100 Hz, gauss σ=30 Hz)
-   daje $\Omega(76.6\text{ Hz})=7.4\times10^{-10}$ — **3.9× poniżej** limitu LVK O4a
-   ($2.9\times10^{-9}$) → NIE jest „na granicy czułości", nie testowalna dziś;
-   ET (2035, czułość 10⁻¹²) da SNR 10³.
+   - naiwna leptogeneza $\eta_B = 1.4\times10^{-21}$ vs $6.1\times10^{-10}$ → za mało o ~11 rzędów.
+3. **KOREKTY 2026 (poprawa modelu — dwa sektory „uratowane" przez korektę błędu)**:
+   - **#4 m_gluino**: „450 GeV @ 1 TeV" z Publ. VI było hardcoded i niespójne z mSUGRA (R=0.45);
+     poprawna relacja RGE $R=\alpha_3(M_Z)/\alpha_3(M_{GUT})\approx3.09$ daje $m_{\tilde{g}}(1\text{ TeV})\approx2.9$ TeV
+     → **NA GRANICY LHC** (nie wykluczone); $m_{\tilde{g}}(5\text{ TeV})\approx14.7$ TeV (Split-SUSY).
+   - **#2 a₄**: −6.23 to anomalia **Weyla** (trace anomaly) — NIE wymaga anulowania (fizyczna:
+     a-theorem); anulowania wymagają anomalie cechowania, a **SO(10) jest wolne od anomalii**.
+     „Problem" z §3 REMEDIA był nieporozumieniem.
+4. **Remedia (weryfikacja ilościowa `scripts/weryfikacja_remediow.py`)**:
+   - **DZIAŁA**: Split-SUSY (unifikacja 0.77% od 3/8), LFV ($BR(\mu\to e\gamma)=8\times10^{-14}$
+     < limit 2025, detekcja w MEG-II 2026), a₄ (korekta #2), SGWB GUT (spójna z LVK, 3.9× margines);
+   - **WARUNKOWE**: $\eta_B$ — problem to washout (K=5.8×10¹⁸), nie ε_CP; wymagana redukcja K o ~4×10¹¹
+     przez 3-flavour Boltzmann + małe Yukawy/degenerację ΔM≈Γ/2 — do policzenia z widma N_R (#1);
+   - **NIE ILOŚCIOWE**: $\theta_{13}$ — „flavon moduli" bez formuły (szkielet #3).
+5. **MCMC bayesowskie (`scripts/falsyfikacja_bayes.py`, płaskie priors + dane 2026)**:
+   przetrwanie tylko przy $M_{SUSY}\approx6$–24 TeV (mediana 13 TeV, 68% CL) — model musi być
+   ciężki; θ13 to **stały deficyt 20σ**, niezależny od fitowanych parametrów.
 
 Raporty wynikowe: `results/RAPORT_FALSYFIKACJI_2026.md`, `results/WERYFIKACJA_REMEDIOW_2026.md`.
 

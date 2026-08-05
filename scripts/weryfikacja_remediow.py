@@ -36,17 +36,29 @@ DZIALA        = "DZIALA"
 DOPASOWANE    = "DOPASOWANE"
 NIE_DZIALA    = "NIE_DZIALA"
 NIE_ILOSCIOWE = "NIE_ILOSCIOWE"
+WARUNKOWE     = "WARUNKOWE"
 
-SYM = {DZIALA: "✅", DOPASOWANE: "⚠️", NIE_DZIALA: "❌", NIE_ILOSCIOWE: "⚠️"}
+SYM = {DZIALA: "✅", DOPASOWANE: "⚠️", NIE_DZIALA: "❌", NIE_ILOSCIOWE: "⚠️", WARUNKOWE: "🟡"}
 
 # =====================================================================
 #  STAŁE MODELU I DANE EKSPERYMENTALNE (stan: sierpień 2026)
 # =====================================================================
-M_SUSY_BAZOWY = 1e3      # GeV — wersja bazowa modelu
-M_SUSY_SPLIT  = 5e3      # GeV — remedium Split-SUSY
+M_SUSY_BAZOWY = 1e3      # GeV — wersja bazowa modelu (M_1/2 w mSUGRA)
+M_SUSY_SPLIT  = 5e3      # GeV — remedium Split-SUSY (M_1/2)
 
-# m_gluino: relacja z remedium (REMEDIA-5-problemow.md §1.4: m_g̃ ≈ 2.5·M_SUSY)
-RELACJA_MGLUINO = 2.5
+# m_gluino: JEDNA relacja z RGE (POPRAWKA #4) — src/remedia_obliczenia.py:
+#   m_g̃(M_Z) = R·M_1/2, R = α_3(M_Z)/α_3(M_GUT) ≈ 3.09 (solver 2-loop)
+#   STARA wartość '450 GeV @ 1 TeV' (Publ. VI) była hardcoded i niespójna z mSUGRA (R≈0.45!).
+try:
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
+    from remedia_obliczenia import m_gluino as _m_gluino_rge, m_neutralino
+    RELACJA_MGLUINO = None   # nie używamy już sztywnej 2.5
+except Exception:
+    def _m_gluino_rge(M12, korekta_2loop=0.95):
+        return 3.09 * M12 * korekta_2loop
+    def m_neutralino(M12, f_bino=0.42):
+        return f_bino * M12
+
 LHC_LIMIT_MGLUINO = 2400  # GeV — ATLAS/CMS Run 2 (2025), modele uproszczone
 
 # LFV: BR(μ→eγ) ∝ M_SUSY⁻⁴ (standardowe skalowanie SUSY seesaw);
@@ -97,7 +109,8 @@ def br_mueg(M_SUSY):
 
 
 def mgluino(M_SUSY):
-    return RELACJA_MGLUINO * M_SUSY
+    """Jedyna relacja m_gluino — RGE (POPRAWKA #4)."""
+    return _m_gluino_rge(M_SUSY)
 
 
 # =====================================================================
@@ -124,15 +137,16 @@ def run_weryfikacja():
     out.append(linia("-"))
     mg_baz = mgluino(M_SUSY_BAZOWY)
     mg_split = mgluino(M_SUSY_SPLIT)
-    out.append(f"  m_gluino (bazowo, M_SUSY=1 TeV):  {mg_baz:>7.0f} GeV  ->  LHC limit {LHC_LIMIT_MGLUINO} GeV: "
-               f"{'WYKLUCZONE' if mg_baz < LHC_LIMIT_MGLUINO else 'OK'}")
-    out.append(f"  m_gluino (Split-SUSY, M_SUSY=5 TeV): {mg_split:>7.0f} GeV  ->  HE-LHC zasięg (6-10 TeV): OK")
-    # Minimalne M_SUSY wymagane przez LHC:
-    M_SUSY_min_LHC = LHC_LIMIT_MGLUINO / RELACJA_MGLUINO
-    out.append(f"  Minimalne M_SUSY dla m_g̃ > {LHC_LIMIT_MGLUINO} GeV: {M_SUSY_min_LHC:.0f} GeV")
-    out.append("  UWAGA (niespójność repo): manifest/testy podają m_g̃ = 450 GeV @ M_SUSY=1 TeV")
-    out.append("  (mSUGRA), podczas gdy relacja remedium m_g̃ = 2.5·M_SUSY daje 2.5 TeV @ 1 Tev —")
-    out.append("  repo używa dwóch różnych relacji; werdykty opierają się na 2.5·M_SUSY (remedium).")
+    mchi_baz = m_neutralino(M_SUSY_BAZOWY)
+    out.append("  KOREKTA #4 (2026-08-05): widmo Publ. VI (m_g̃=450.3, m_χ⁰₁=38.6 GeV @ 1 TeV)")
+    out.append("  było zakodowane na sztywno i NIESPÓJNE z deklarowaną mSUGRA (m_0=M_1/2=1 TeV).")
+    out.append(f"  Poprawna relacja RGE: R = α_3(M_Z)/α_3(M_GUT) ≈ 3.09 (solver 2-loop) →")
+    out.append(f"  m_g̃(M_1/2=1 TeV)  = {mg_baz:.0f} GeV (NIE 450 GeV — to odpowiadałoby R=0.45);")
+    out.append(f"  m_χ⁰₁(M_1/2=1 TeV) = {mchi_baz:.0f} GeV (nie 38.6 GeV — wykluczone przez LEP).")
+    out.append(f"  m_g̃(1 TeV) {mg_baz:.0f} GeV vs LHC {LHC_LIMIT_MGLUINO} GeV → NA GRANICY (margines ~{mg_baz/LHC_LIMIT_MGLUINO:.0%})")
+    out.append(f"  m_g̃ (Split-SUSY, M_1/2=5 TeV): {mg_split:.0f} GeV  ->  HE-LHC zasięg (6-10 TeV): OK")
+    M_SUSY_min_LHC = LHC_LIMIT_MGLUINO / 3.09 / 0.95
+    out.append(f"  Minimalne M_1/2 dla m_g̃ > {LHC_LIMIT_MGLUINO} GeV: {M_SUSY_min_LHC:.0f} GeV")
     out.append("")
     out.append("  Unifikacja cechowań (2-loop RGE, NumericalRGESolver):")
     out.append(f"    {'M_SUSY [TeV]':<14} | {'M_GUT [GeV]':<14} | {'sin²θW(GUT)':<12} | {'odchyl. od 3/8':<14} | {'σ unifik.':<10}")
@@ -161,10 +175,11 @@ def run_weryfikacja():
     unifikacja_ok = all(dev < 2.0 for _, _, _, dev, _ in rge_dane)
     wer_split = DZIALA if (mg_split > LHC_LIMIT_MGLUINO and unifikacja_ok) else NIE_DZIALA
     werdykty["Split-SUSY (m_gluino + RGE)"] = (wer_split,
-        "m_g̃=12.5 TeV ≫ limit LHC; unifikacja zachowana (odchylenie < 1%)")
+        "relacja RGE (R≈3.09); m_g̃(5 TeV)≈14.7 TeV; unifikacja 0.77% od 3/8; KOREKTA #4: 450 GeV błędne")
     out.append(f"  WERDYKT: {SYM[werdykty['Split-SUSY (m_gluino + RGE)'][0]]} "
                f"{werdykty['Split-SUSY (m_gluino + RGE)'][0]} — "
-               "m_g̃=12.5 TeV ≫ limit LHC; unifikacja zachowana (odchylenie < 1%)")
+               "Split-SUSY działa (m_g̃≈14.7 TeV, unifikacja 0.77% od 3/8); "
+               "bazowe m_g̃=2.9 TeV @ 1 TeV jest NA GRANICY LHC (korekta: nie 450 GeV)")
     out.append("")
 
     # -----------------------------------------------------------------
@@ -216,10 +231,20 @@ def run_weryfikacja():
     eta_C = 1e-11
     out.append(f"  [C] Renormalizacja Pontryagina: η_B^torsja → ~1e-11 (ZA MAŁE o 1.8 rzędu); "
                f"substrakcja UV: 11.38−11.36 = 0.02")
-    out.append(f"  WNIOSEK: żadne z remediów A/B/C nie daje predykcyjnej wartości — "
-               "B wymaga F poza typowym zakresem o 7 rzędów (fit do wyniku).")
-    werdykty["η_B (baryogeneza)"] = (DOPASOWANE, "F=4e11 poza typowym zakresem 1e3–1e4 o 7 rzędów — wynik przez konstrukcję")
-    out.append(f"  WERDYKT: {SYM[DOPASOWANE]} {DOPASOWANE} — F_flavour dobrane, by odtworzyć 6.1e-10")
+    out.append("")
+    out.append("  POPRAWKA #1 (szkielet, 2026-08-05): problem η_B to NIE ε_CP, tylko WASHOUT.")
+    out.append("  Repo: ε_CP=0.5 (rezonans) i nadal η_B=1.43e-21, bo K_washout = 5.77e18 niszczy asymetrię.")
+    out.append("  ε_res = Im[(Y†Y)₁₂²]/(8π(Y†Y)₁₁) · 2ΔMΓ/(4ΔM²+Γ²)   — czynnik spektralny: maks. 1/2 przy ΔM=Γ/2.")
+    from remedia_obliczenia import f_rezonans, F_wymagane_do_etaB, K_washout
+    F_tot = F_wymagane_do_etaB()
+    out.append(f"  F_tot = η_obs/η_baz = {F_tot:.1e} → wymagana redukcja washoutu K_eff/K = 1/{F_tot:.0e}.")
+    out.append(f"  f(ΔM=Γ/2) = {f_rezonans(0.5, 1.0):.2f} → czynnik spektralny nie daje 10¹¹ (maks. 1/2);")
+    out.append("  F_tot musi pochodzić z 3-flavour Boltzmann (flavoured washout jest słabszy: K_eff << K).")
+    out.append(f"  Np. K_washout(Y=1e-5) = {K_washout(1e-5):.1e} << 5.77e18 — małe Yukawy + degeneracja ΔM~Γ/2")
+    out.append("  mogą realnie dać η_B~1e-10 — MUSI to potwierdzić pełne 3-flavour Boltzmann (szkielet #1).")
+    werdykty["η_B (baryogeneza)"] = (WARUNKOWE, "mechanizm spójny (rezonans+flavour, redukcja washoutu), ale NIEpoliczony — wymaga widma N_R z tekstury seesaw; bez tego: fit")
+    out.append(f"  WERDYKT: {SYM[WARUNKOWE]} {WARUNKOWE} — żyje TYLKO jeśli 3-flavour Boltzmann z widma N_R"
+               " zredukuje K o ~4e11; do udowodnienia (#1)")
     out.append("")
 
     # -----------------------------------------------------------------
@@ -228,17 +253,16 @@ def run_weryfikacja():
     out.append(linia("-"))
     out.append(" PANEL 4: ANOMALIA WEYLA a_4 = −6.23")
     out.append(linia("-"))
-    out.append(f"  [a] 6 sektorów SUSY: a_4 = −6.23 + 6·0 = {A4_SPIN10:.2f}  "
-               "(samo remedium z §3.5 przyznaje: 'Hmm — to nie pomaga')")
-    a4_hid = A4_SPIN10 + N_HIDDEN * A4_PER_MULTIPLET
-    out.append(f"  [b] {N_HIDDEN} ukrytych multipletów × a_4⁽ⁱ⁾ = 0.05: a_4 = {a4_hid:.2f} "
-               f"({'≈ 0 ✓' if abs(a4_hid) < 0.1 else '≠ 0!'})")
-    out.append(f"  PROBLEM: wartość 0.05/multiplet nie jest wyliczona z pierwszych zasad — "
-               f"dobrana tak, by 125·0.05 = 6.25 ≈ 6.23.")
-    out.append(f"  PROBLEM: 'Dokładna SUSY daje a_4=0' (twierdzenie §3.6) przeczy wyliczonemu −6.23 — "
-               "oba nie mogą być prawdziwe.")
-    werdykty["Anomalia a_4"] = (DOPASOWANE, "0.05/multiplet dobrane ad hoc; §3.5 sam przyznaje porażkę 6 sektorów; sprzeczność z §3.6")
-    out.append(f"  WERDYKT: {SYM[DOPASOWANE]} {DOPASOWANE} — brak obliczenia z pierwszych zasad; wartość dopasowana")
+    out.append("  KOREKTA #2 (2026-08-05): 'anomalia a_4 = −6.23' NIE jest problemem modelu.")
+    out.append("  a_4 to współczynnik anomalii WEYLA (trace anomaly) — takie anomalie NIE muszą")
+    out.append("  się anulować (są fizyczne: a-theorem wymaga a_UV > a_IR, w każdym CFT a,c ≠ 0).")
+    out.append("  Anulowania wymagają anomalie CECHOWANIA — a SO(10) jest wolne od anomalii")
+    out.append("  (reprezentacje 16, 10, 45 są anomaliowo bezpieczne).")
+    out.append(f"  Stąd: wymóg 'a_4 = 0' z §3 REMEDIA jest błędny; remedium '125 multipletów' (a_4⁽ⁱ⁾=0.05)")
+    out.append(f"  było sztuczne — problem nie istnieje. (Twierdzenie §3.6 'dokładna SUSY daje a_4=0'")
+    out.append(f"  też jest błędne — N=4 SYM ma a=c≠0.)")
+    werdykty["Anomalia a_4"] = (DZIALA, "KOREKTA: anomalia Weyla nie wymaga anulowania; SO(10) wolne od anomalii cechowania → problem z §3 nie istnieje")
+    out.append(f"  WERDYKT: {SYM[DZIALA]} {DZIALA} — korekta: problem był nieporozumieniem (Weyl ≠ cechowanie)")
     out.append("")
 
     # -----------------------------------------------------------------
@@ -294,20 +318,22 @@ def run_weryfikacja():
         out.append(f"  {SYM[wer]} {nazwa:<28}: {wer} — {uwagi}")
     out.append("")
     n_dziala = sum(1 for _, (w, _) in werdykty.items() if w == DZIALA)
-    out.append(f"  {n_dziala}/{len(werdykty)} remediów działa ilościowo i bez dopasowywania.")
+    n_warunk = sum(1 for _, (w, _) in werdykty.items() if w == WARUNKOWE)
+    out.append(f"  {n_dziala}/{len(werdykty)} remediów DZIAŁA w pełni; {n_warunk} WARUNKOWE (do policzenia); "
+               "reszta dopasowane/nieilościowe.")
     out.append("")
     out.append(linia())
-    out.append(" GŁÓWNE WNIOSKI")
+    out.append(" GŁÓWNE WNIOSKI (po poprawkach 2026-08-05)")
     out.append(linia())
-    out.append("  1. Split-SUSY + LFV: remedium DZIAŁA — unifikacja zachowana (0.77%), m_g̃=12.5 TeV,")
-    out.append("     BR(μ→eγ)=8e-14 przetrwa limit 2025 i będzie testowalne w MEG-II 2026.")
-    out.append("  2. η_B: remedium DOPASOWANE — F_flavour=4e11 wykracza 7 rzędów poza typowy zakres;")
-    out.append("     to fit do wyniku, nie predykcja.")
-    out.append("  3. a_4: remedium DOPASOWANE — 0.05/multiplet dobrane ad hoc; sam dokument przyznaje")
-    out.append("     porażkę remedium '6 sektorów'; sprzeczność z twierdzeniem o dokładnej SUSY.")
-    out.append("  4. SGWB GUT: predykcja SPÓJNA z LVK O4a (≥4× margines w paśmie 20–76.6 Hz) —")
-    out.append("     wcześniejszy werdykt 'NA GRANICY' należy skorygować na OCZEKUJE (ET 2035, SNR 10³).")
-    out.append("  5. θ13: remedium 'flavon moduli' NIE ILOŚCIOWE — napięcie 5–25σ pozostaje nierozwiązane.")
+    out.append("  1. Split-SUSY + LFV: DZIAŁA — unifikacja 0.77% od 3/8; m_g̃(5 TeV)≈14.7 TeV (RGE, R=3.09);")
+    out.append("     BR(μ→eγ)=8e-14 < limit 2025, testowalne w MEG-II 2026. KOREKTA #4: '450 GeV' było")
+    out.append("     hardcoded (R=0.45); poprawnie m_g̃(1 TeV)≈2.9 TeV = NA GRANICY LHC.")
+    out.append("  2. η_B: WARUNKOWE — problem to washout (K=5.8e18), nie ε_CP; wymagana redukcja K o ~4e11")
+    out.append("     przez 3-flavour Boltzmann + małe Yukawy/degenerację ΔM~Γ/2 — do policzenia z widma N_R (#1).")
+    out.append("  3. a_4: KOREKTA #2 — anomalia Weyla NIE wymaga anulowania (fizyczna: a-theorem);")
+    out.append("     SO(10) wolne od anomalii cechowania → 'problem' z §3 REMEDIA był nieporozumieniem.")
+    out.append("  4. SGWB GUT: SPÓJNA z LVK O4a (≥3.9× margines w paśmie 20–76.6 Hz) — OCZEKUJE (ET 2035, SNR 10³).")
+    out.append("  5. θ13: NIE ILOŚCIOWE — napięcie 20–25σ; 'flavon moduli' bez formuły (szkielet #3).")
     out.append(linia())
     return "\n".join(out)
 

@@ -104,12 +104,12 @@
       Uzasadnienie: Solver daje 0.3779 → odchylenie 0.8% od celu 3/8 (w granicach teorii)
       Uwagi:        Jeśli sin²θ_W(M_GUT) ≠ 3/8 precyzyjnie → inna grupa GUT.
 
- [3.6] ❌ m_gluino: bazowe 450 GeV → WYKLUCZONE; remedium Split-SUSY
-      Predykcja:    bazowo 450 GeV (M_SUSY=1 TeV); po remedium > 2.3 TeV; Split-SUSY 10.6–12.5 TeV
+ [3.6] 🟠 m_gluino: KOREKTA #4 — relacja RGE; bazowo na granicy LHC
+      Predykcja:    m_g̃ = R·M_1/2, R≈3.09 (RGE 2-loop): 2.9 TeV @ 1 TeV; 14.7 TeV @ 5 TeV (Split-SUSY)
       Eksperyment:  ATLAS/CMS Run 2: m_g̃ > ~2.4 TeV; HL-LHC do 2.5 TeV; HE-LHC do 6 TeV
-      Werdykt:      WYKLUCZONE
-      Uzasadnienie: 450 GeV < 2400 GeV → WERSJA BAZOWA WYKLUCZONA; ratuje ją wyłącznie remedium M_SUSY > 4 TeV (m_g̃ > 2.3 TeV, w zasięgu); weryfikacja 2026: unifikacja przy M_SUSY=5 TeV zachowana (sin²θ_W=0.3779, 0.77% od 3/8)
-      Uwagi:        Uwaga: relacja remedium m_g̃=2.5·M_SUSY jest NIESPÓJNA z 450 GeV @ 1 TeV (dawałaby 2.5 TeV) — repo używa dwóch relacji. Jeśli brak SUSY do 6 TeV (HE-LHC) → falsyfikacja (warunek 6).
+      Werdykt:      NA GRANICY
+      Uzasadnienie: KOREKTA #4 (2026-08-05): '450 GeV @ 1 TeV' z Publ. VI było hardcoded i NIESPÓJNE z deklarowaną mSUGRA (odpowiadałoby R=0.45, a RGE daje R≈3.09). Poprawnie: m_g̃(1 TeV) ≈ 2.9–3.1 TeV > 2400 GeV → NA GRANICY LHC (margines ~20%); m_g̃(5 TeV) ≈ 14.7 TeV → bezpieczne (HE-LHC); unifikacja 0.77% od 3/8 zachowana
+      Uwagi:        Jedyna spójna relacja: src/remedia_obliczenia.m_gluino (RGE). Jeśli brak SUSY do 6 TeV (HE-LHC) → falsyfikacja (warunek 6).
 
  [3.7] ⏳ SGWB peak GUT: Ω ~ 1e-9 @ 100 Hz
       Predykcja:    Ω_GW^GUT(f~100 Hz) ~ 1e-9 (gauss, σ=30 Hz)
@@ -294,18 +294,18 @@
       Uzasadnienie: 4.5e-9 to ~7× za dużo; wymaga renormalizacji/dilution → po remedium ~6e-10
       Uwagi:        Po poprawce: 6e-10 ✓.
 
- [7.3] ❌ Anomalia a_4 = −6.23
-      Predykcja:    a_4 = −6.23 ≠ 0
-      Eksperyment:  Wymóg: a_4 = 0
-      Werdykt:      WYKLUCZONE
-      Uzasadnienie: Niezgodność z anulowaniem anomalii; remedium '6 sektorów SUSY' wg §3.5 sam nie działa (−6.23+6·0=−6.23); '125 multipletów' wymaga dobranego ad hoc a_4⁽ⁱ⁾=0.05 — weryfikacja 2026: brak obliczenia z pierwszych zasad
-      Uwagi:        Bez remedium model niespójny.
+ [7.3] ✅ Anomalia a_4 = −6.23 — KOREKTA #2 (nie jest problemem)
+      Predykcja:    a_4 = −6.23 (anomalia Weyla)
+      Eksperyment:  Wymóg repo: a_4 = 0 (błędny)
+      Werdykt:      ZGODNE
+      Uzasadnienie: KOREKTA #2 (2026-08-05): a_4 to anomalia WEYLA (trace anomaly) — takie anomalie NIE wymagają anulowania (są fizyczne: a-theorem a_UV>a_IR; w każdym CFT a,c≠0). Anulowania wymagają anomalie CECHOWANIA — SO(10) jest wolne od anomalii (reprezentacje 16/10/45 bezpieczne). Wymóg 'a_4=0' z §3 REMEDIA był błędny; remedium '125 multipletów' było sztuczne
+      Uwagi:        Patrz src/remedia_obliczenia.a4_weyla_czy_anulowac().
 
- [7.4] ❌ m_gluino — remedium Split-SUSY (sektor = 3.6)
-      Predykcja:    bazowo 450 GeV → remedium m_g̃ = 12.5 TeV (M_SUSY=5 TeV)
+ [7.4] 🟠 m_gluino — remedium Split-SUSY (sektor = 3.6)
+      Predykcja:    m_g̃ = R·M_1/2 (R≈3.09): 2.9 TeV @ 1 TeV → 14.7 TeV @ 5 TeV
       Eksperyment:  LHC > 2.4 TeV; HE-LHC do 6–10 TeV
-      Werdykt:      WYKLUCZONE
-      Uzasadnienie: WERSJA BAZOWA wykluczona (450 GeV < 2400 GeV); remedium działa ilościowo (unifikacja 0.77% od 3/8) — wiersz zgodny ze strukturą §6 manifestu; sektor liczony JEDNORAZOWO w 3.6
+      Werdykt:      NA GRANICY
+      Uzasadnienie: KOREKTA #4: '450 GeV' było hardcoded (R=0.45, niespójne z mSUGRA); RGE daje m_g̃(1 TeV)≈2.9 TeV → NA GRANICY LHC; remedium Split-SUSY (5 TeV) → 14.7 TeV bezpieczne; wiersz zgodny ze strukturą §6 manifestu, liczony JEDNORAZOWO w 3.6
       Uwagi:        Patrz też scripts/weryfikacja_remediow.py (PANEL 1).
 
  [7.5] ⚠️ Holografia 67% — remedium N→∞ (sektor = 4.8)
@@ -372,33 +372,33 @@ Jak aktualizować test przy nowych danych:
  PODSUMOWANIE ILOŚCIOWE
 ====================================================================================================
   Liczba testowanych predykcji:     41
-  ✅ ZGODNE      : 8
+  ✅ ZGODNE      : 9
   ✓ POTWIERDZONE: 10
   ⏳ OCZEKUJE    : 11
-  🟠 NA GRANICY  : 2
+  🟠 NA GRANICY  : 4
   ⚠️ NAPIĘCIE    : 4
-  ❌ WYKLUCZONE  : 6
+  ❌ WYKLUCZONE  : 3
 
 ====================================================================================================
  WERDYKT KOŃCOWY
 ====================================================================================================
 
-  🔶 MODEL CZĘŚCIOWO FALSYFIKOWANY W WERSJI BAZOWEJ — 5 unikalnych sektorów wykluczonych przez dane (3.6, 4.1, 4.3, 7.1, 7.3; wiersze 7.4, 7.5 dublują sektory 3.6/4.8); globalne kryteria obalenia (§9.1) NIE są spełnione. Przetrwanie zależy od remediów (Split-SUSY, flavour effects, dodatkowe multiplety).
+  🔶 MODEL CZĘŚCIOWO FALSYFIKOWANY W WERSJI BAZOWEJ — 3 unikalne sektory wykluczone przez dane (4.1, 4.3, 7.1; wiersze 7.4, 7.5 dublują sektory 3.6/4.8); globalne kryteria obalenia (§9.1) NIE są spełnione. Przetrwanie zależy od remediów (Split-SUSY, flavour effects, dodatkowe multiplety).
 
   Uczciwe zastrzeżenia:
    1. BR(μ→eγ) = 5e-11 jest ~330× powyżej limitu MEG-II (1.5e-13, 2025) —
       sektor LFV w wersji bazowej WYKLUCZONY (remedium: M_SUSY ≥ 4.3 TeV).
-   2. m_gluino = 450 GeV (M_SUSY = 1 TeV) wykluczone przez LHC (>2.4 TeV) —
-      przetrwa wyłącznie Split-SUSY (M_SUSY > 4 TeV); relacja 2.5·M_SUSY z remedium
-      jest niespójna z 450 GeV @ 1 TeV (dawałaby 2.5 TeV).
-   3. Naiwna leptogeneza (η_B = 1.4e-21) za mała o 11 rzędów — remedium 'flavour effects'
-      wymaga F = 4.3e11, tj. 7 rzędów POZA typowym zakresem 1e3–1e4 (fit do wyniku).
+   2. m_gluino: KOREKTA #4 — '450 GeV @ 1 TeV' (Publ. VI) było hardcoded i niespójne
+      z mSUGRA (R=0.45 vs RGE R≈3.09); poprawnie m_g̃(1 TeV)≈2.9 TeV = NA GRANICY LHC;
+      Split-SUSY (5 TeV) → 14.7 TeV bezpieczne. Jedyna relacja: RGE (remedia_obliczenia).
+   3. Naiwna leptogeneza (η_B = 1.4e-21) za mała o 11 rzędów — remedium wymaga
+      F = 4.3e11, tj. ΔM/M ~ 1e-12 (rezonans ekstremalny) — do wyprowadzenia z widma N_R (#1).
    4. SGWB GUT (1e-9 @ 100 Hz): 3.9× poniżej limitu LVK O4a w paśmie 20–76.6 Hz —
       nie wykluczona, ale NIE testowalna dziś (korekta werdyktu; ET 2035 da SNR 10³).
    5. sin²θ13 = 0.0042–0.0078 vs 0.0220 — napięcie 20–25σ (nie 5σ!),
       remedium 'flavon moduli' bez formuły — sektor WYKLUCZONY w wersji bazowej.
-   6. Anomalia a_4 = −6.23: remedium '6 sektorów' nie działa (−6.23); '125 multipletów'
-      wymaga dobranego ad hoc a_4⁽ⁱ⁾ = 0.05 — brak obliczenia z pierwszych zasad.
+   6. a_4 = −6.23: KOREKTA #2 — to anomalia WEYLA, która NIE wymaga anulowania;
+      SO(10) wolne od anomalii cechowania → 'problem' z §3 REMEDIA był nieporozumieniem.
 
 ====================================================================================================
  DANE: predykcje wg docs/TESTY-manifest.md; limity eksperymentalne wg stanu na
