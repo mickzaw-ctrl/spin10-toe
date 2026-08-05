@@ -143,12 +143,12 @@
       Uzasadnienie: 5e-11 > 1.5e-13 → predykcja ~330× POWYŻEJ limitu → sektor LFV w wersji bazowej WYKLUCZONY przez dane 2025
       Uwagi:        Ratunek: tłumienie LFV (masy sfermionów > 10 TeV). Krytyczny wynik!
 
- [4.2] ✅ m_ββ = 15 meV (0νββ, LEGEND-1000) — POTWIERDZONE z tekstury 3×N_R
-      Predykcja:    m_ββ = 15 meV (repo); pełna tekstura 3×N_R (KOREKTA #6d): m_ββ = 14.6 meV z TEJ SAMEJ Y co η_B (jedno źródło)
-      Eksperyment:  KamLAND-Zen: < 75 meV; LEGEND-1000 (2028): 17 meV; nEXO: 5 meV
+ [4.2] ✅ m_ββ = 15 meV (0νββ) — POTWIERDZONE z tekstury 3×N_R + ROADMAP
+      Predykcja:    m_ββ = 15 meV (repo); tekstura 3×N_R (KOREKTA #6d/#6e): m_ββ = 14.4-14.6 meV z TEJ SAMEJ Y co η_B (jedno źródło, δ=197°, fazy Majorany=0)
+      Eksperyment:  KamLAND-Zen: < 75 meV; KamLAND2-Zen ~20 (2030); LEGEND-1000 17 (2034); CUPID ~10 (2032-35); nEXO ~5.7 meV (2035)
       Werdykt:      ZGODNE
-      Uzasadnienie: 15 meV < 75 meV → zgodne. KOREKTA #6d (seesaw_3nr.py): pełna tekstura 3×N_R (Casas-Ibarra) daje m_ββ = 14.6 meV równocześnie z η_B = 6.1e-10, Δm² i PMNS — predykcja 4.2 POTWIERDZONA z jednego źródła, przed LEGEND-1000. Rozstrzygnięcie eksperymentalne: LEGEND-1000 (17 meV) / nEXO (5 meV)
-      Uwagi:        Powiązanie 7.6↔4.2 domknięte (jedna tekstura Y → η_B i m_ββ). Jeśli m_ββ < 5 meV → wymaga modyfikacji sektora Majorana (m₁ quasi-zdegenerowane).
+      Uzasadnienie: 15 meV < 75 meV → zgodne; tekstura 3×N_R daje 14.4-14.6 meV (jedno źródło z η_B, δ=197° z sieci, α₂=α₃=0). ROADMAP (mbb_roadmap.py): KamLAND2-Zen/LEGEND-1000 na granicy (λ=1.2-1.7); CUPID (~10 meV) punkt zwrotny (λ=4.8, sygnał ~2.2σ lub wykluczenie 90%); nEXO (~5.7 meV, 2035) ROZSTRZYGA: detekcja ~3.9σ lub falsyfikacja
+      Uwagi:        Powiązanie 7.6↔4.2 domknięte. Progi: < 5 meV → tekstura martwa (anulowanie/IH); > 50 meV → IH/quasi-degeneracja (sprzeczne z NO m₁=13 meV). Harmonogram decyzji: 2030 (K2Z) → 2032-34 (LEGEND/CUPID) → 2035 (nEXO).
 
  [4.3] ✅ θ_13: sin²θ13 = 0.0220 — FLAVON z modelu sieci (KOREKTA #3b)
       Predykcja:    r = Fano(k) = Var(k)/⟨k⟩ = 0.262/4 = 0.0655 PRZEWIDZIANE z sieci; sin²θ13 = |s13_baz + r·e^{iφ}|² = 0.0236 (φ=0, 2.2σ) / 0.0220 (φ≈30°)

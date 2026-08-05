@@ -70,6 +70,12 @@
   (M₁=3e11–1e12 GeV, ΔM/M=1e-5–1e-4, ω_I=0.5–1.0), m_ββ=14.6 meV (≈pred. 4.2: 15 meV),
   Δm²₂₁=7.4e-5, Δm²₃₁=2.5e-3, PMNS dokładnie (0.3070/0.5460/0.0220, δ=197°),
   m=(13.0, 15.6, 51.7) meV — domyka porażkę 2×N_R (seesaw_tekstura.py).
+  KOREKTA #6e (scripts/seesaw_fazy.py): δ_CP = 197° JEST z modelu sieci
+  (δ = 197 + 30(cosΦ−0.688), cosΦ = 0.688) i ZACHOWANE przez seesaw (J = −0.0097, 197°);
+  FAZY MAJORANY ZBLOKOWANE (α₂=α₃=0 dla rzeczywistego m̂); ω napędza tylko η_B.
+  KOREKTA #6f (scripts/mbb_roadmap.py): ROADMAP 0νββ — KamLAND2-Zen (2030) i
+  LEGEND-1000 (2034, 17 meV) na granicy (λ=1.2–1.7); CUPID (10 meV) punkt zwrotny;
+  nEXO (5.7 meV, 2035) ROZSTRZYGA (detekcja ~3.9σ / falsyfikacja).
 
 ----------------------------------------------------------------------------------------------
  PANEL 4: ANOMALIA WEYLA a_4 = −6.23

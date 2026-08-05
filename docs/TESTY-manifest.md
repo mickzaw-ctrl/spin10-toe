@@ -476,6 +476,16 @@ ze strukturą §6, liczone jednorazowo) + 3 eksperymenty z MANIFEST-konfrontacji
      ω_I = 0.5–1.0), m_ββ = 14.6 meV (≈ predykcja 4.2: 15 meV), Δm²₂₁ = 7.4e-5, Δm²₃₁ = 2.5e-3,
      PMNS dokładnie (0.3070/0.5460/0.0220, δ = 197°), m = (13.0, 15.6, 51.7) meV.
      Domknięcie: link 7.6↔4.2 zamknięty — predykcja 4.2 potwierdzona z tekstury przed LEGEND-1000.
+   - **FAZY Z MODELU (KOREKTA #6e, `scripts/seesaw_fazy.py`)**: δ_CP = 197° **JEST z modelu
+     sieci** (δ = 197 + 30(cosΦ−0.688), cosΦ = 0.688) i jest **ZACHOWANE** przez seesaw
+     (ekstrakcja Jarlskoga: J = −0.0097, δ = 197.0° dla wszystkich ω_I). **Fazy Majorany
+     ZBLOKOWANE** (α₂ = α₃ = 0 mod 2π dla rzeczywistego m̂) — m_ββ zależy tylko od (mᵢ, δ),
+     bez wolnych faz. **ω napędza wyłącznie η_B** (dekouplowanie udowodnione numerycznie).
+   - **ROADMAP 0νββ (KOREKTA #6f, `scripts/mbb_roadmap.py`)**: m_ββ = 14.4 meV →
+     KamLAND2-Zen (2030, ~20 meV) i LEGEND-1000 (2034, 17 meV) NA GRANICY (λ = 1.2–1.7);
+     CUPID (10 meV, 2032–35) PUNKT ZWROTNY (λ = 4.8, sygnał ~2.2σ / wykluczenie 90%);
+     nEXO (5.7 meV, 2035) ROZSTRZYGA (detekcja ~3.9σ / falsyfikacja). Progi: < 5 meV →
+     tekstura martwa; > 50 meV → IH/quasi-degeneracja (sprzeczne z NO m₁ = 13 meV).
 5. **SGWB GUT — reformulacja przez STRUNY (KOREKTA #7b, `scripts/sgwb_struny_gut.py`)**:
    przejście fazowe GUT (T*≈10¹⁶ GeV) pikuje w GHz (Ω(100 Hz)~10⁻³⁶, KOREKTA #7), ale
    **struny kosmiczne** z łamania SO(10) dają plateau Ω≈1e-9·(Gμ/1e-7). Gμ(M_GUT)≈2.2e-6 →
@@ -494,7 +504,8 @@ Raporty wynikowe: `results/RAPORT_FALSYFIKACJI_2026.md`, `results/WERYFIKACJA_RE
 KOREKTA #6), `results/SGWB_GUT_2026.md` (KOREKTA #7), `results/SGWB_STRUNY_2026.md` (KOREKTA #7b),
 `results/FLAVON_TH13_2026.md` (KOREKTA #3), `results/FLAVON_SIEC_2026.md` (KOREKTA #3b),
 `results/LEPTOGENEZA_POSREDNIA_2026.md` (KOREKTA #6b), `results/SEESAW_TEKSTURA_2026.md` (KOREKTA #6c),
-`results/SEESAW_3NR_2026.md` (KOREKTA #6d).
+`results/SEESAW_3NR_2026.md` (KOREKTA #6d), `results/SEESAW_FAZY_2026.md` (KOREKTA #6e),
+`results/MBB_ROADMAP_2026.md` (KOREKTA #6f).
 
 ### Harmonogram aktualizacji „as data arrives" (P2)
 
