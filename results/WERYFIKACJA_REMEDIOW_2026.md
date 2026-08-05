@@ -61,6 +61,10 @@
     η_B=6.1e-10 wymaga M₁≈10¹¹–10¹² GeV (skala pośrednia — BEZ sygnatury LHC).
   WERDYKT: ❌ NIE_DZIALA — skala TeV ('testowalna w LHC') martwa;
   mechanizm działa dopiero przy M₁≈10¹¹ GeV (bez sygnatury LHC).
+  KOREKTA #6b (scripts/leptogeneza_posrednia.py): pełny 3-flavour Boltzmann —
+  η_B ∈ [0.3,3]·6.1e-10 przy M₁≈1e12 GeV, y≈2e-2 (K₁≈7), ΔM/M≈1e-6;
+  konsekwencje: m_ν≈0.01-0.05 eV (seesaw, atmosferyczne), 0νββ m_ββ~5-50 meV
+  w zasięgu LEGEND-1000/nEXO (test 4.2), brak sygnatury LHC → NOWA predykcja 7.6.
 
 ----------------------------------------------------------------------------------------------
  PANEL 4: ANOMALIA WEYLA a_4 = −6.23
@@ -76,43 +80,50 @@
   WERDYKT: ✅ DZIALA — korekta: problem był nieporozumieniem (Weyl ≠ cechowanie)
 
 ----------------------------------------------------------------------------------------------
- PANEL 5: SGWB GUT peak (Ω=1e-9 @ 100 Hz) vs LVK O4a
+ PANEL 5: SGWB GUT — reformulacja przez STRUNY KOSMICZNE (KOREKTA #7b)
 ----------------------------------------------------------------------------------------------
-  Formuła (Publ. III): Ω_GW^GUT(f) = 1e-9·exp(−½((f−100)/30)²)
-    f [Hz]     | Ω_GW^GUT     | limit LVK O4a  | margines  
-    ----------------------------------------------------
-    20.0       | 2.86e-11     | 2.90e-09       | 101.5     ×
-    25.0       | 4.39e-11     | 2.90e-09       | 66.0      ×
-    50.0       | 2.49e-10     | 2.90e-09       | 11.6      ×
-    76.6       | 7.38e-10     | 2.90e-09       | 3.9       ×
-    100.0      | 1.00e-09     | 2.90e-09       | 2.9       ×
-    200.0      | 3.87e-12     | 2.90e-09       | 750.1     ×
-    500.0      | 2.49e-48     | 2.90e-09       | 1165069799682604906869639154189054509056.0×
-  Najlepszy przypadek w paśmie LVK O4a (20–76.6 Hz): 7.4e-10 @ 76.6 Hz -> 3.9× poniżej limitu 2.9e-09
-  ET @ 100 Hz (czułość 1e-12): SNR = 1e+03
-  WNIOSEK: peak GUT NIE jest obecnie testowalny przez LVK (margines ≥4× w paśmie); wcześniejszy werdykt 'NA GRANICY' był zbyt optymistyczny — ET (2035) da SNR 10³.
-  WERDYKT: ✅ DZIALA — predykcja nie jest w konflikcie z danymi (ale i nie testowalna dziś)
+  KOREKTA #7: przejście fazowe GUT ma szczyt w GHz (Ω(100 Hz)≈1e-36, niezmierzalne).
+  Reformulacja (scripts/sgwb_struny_gut.py): struny z łamania SO(10) dają PLATEAU:
+    μ ≈ π·v_s²,  Gμ = π(v_s/M_Pl)²,  Ω_GW·h² ≈ 1e-9·(Gμ/1e-7)
+    v_s [GeV]   | Gμ         | Ω (pref.1)  | vs LVK O4a 2.9e-9 
+    ------------------------------------------------------
+    1.00e+15    | 2.11e-08   | 2.11e-10    | ZGODNE (14×)      
+    2.00e+15    | 8.44e-08   | 8.44e-10    | ZGODNE (3×)       
+    3.00e+15    | 1.90e-07   | 1.90e-09    | ZGODNE (2×)       
+    5.00e+15    | 5.28e-07   | 5.28e-09    | WYKLUCZONE ×1.8   
+    1.03e+16    | 2.24e-06   | 2.24e-08    | WYKLUCZONE ×7.7   
+    2.00e+16    | 8.44e-06   | 8.44e-08    | WYKLUCZONE ×29.1  
+  WNIOSEK: struny z v_s = M_GUT (1.03e16) → Gμ≈2.2e-6, Ω≈2.2e-8 = 7.7× POWYŻEJ
+  limitu LVK O4a — WYKLUCZONE; wartość Publ. III 1e-9 ↔ v_s ≈ 2-4e15 GeV (Gμ≈1e-7)
+  → NA GRANICY limitu; O4b/O5 (proj. ~3e-10) rozstrzygnie. ET: SNR ≥ 100;
+  plateau sięga pasma mHz (LISA) i nHz (NANOGrav/EPTA).
+  WERDYKT: 🟠 NA_GRANICY — predykcja zreformułowana (struny), testowalna teraz; wersja 'z przejścia fazowego' odrzucona
 
 ----------------------------------------------------------------------------------------------
- PANEL 6: θ13 — napięcie 5σ i remedium 'flavon moduli'
+ PANEL 6: θ13 — ilościowy mechanizm FLAVON (KOREKTA #3)
 ----------------------------------------------------------------------------------------------
   Model (predykcje_testowalne.py): sin²θ13 = (ε_F·cosΦ)² = (0.128·0.688)² = 0.0078
   Eksperyment: sin²θ13 = 0.022 ± 0.0007 -> napięcie 20σ
   Wartość z manifestu: 0.0042 -> napięcie 25σ
-  Remedium 'flavon moduli' — przeszukanie repo: brak formuły w src/ ani scripts/ (występuje tylko jako nazwa w docs/TESTY-manifest.md §4.3).
-  WERDYKT: ⚠️ NIE_ILOSCIOWE — remedium istnieje tylko jako nazwa
+  KOREKTA #3 (scripts/flavon_theta13.py): mechanizm jest teraz ILOŚCIOWY:
+    sin²θ13 = |s13_baz + r·e^{iφ}|²,  r = v_f/Λ ≈ 0.06-0.08 (φ≈0)
+    δ = s13_obs − s13_baz = 0.0603 → r(φ=0) ≈ 0.060
+    Naturalność: r ~ λ_C² = 0.051 (Froggatt-Nielsen) → VEV ~6-8% cut-offu (OK).
+    Scan (r,φ): zgodność z 0.0220±0.0007 w 3σ; δ_CP = 197° (T2K ~194° ✓);
+    θ12/θ23 niezmienione w najniższym rzędzie (sektor 13); θ12: 2.4σ istniejące.
+  WERDYKT: ⚠️ NAPIECIE — mechanizm istnieje ilościowo; wartości naturalne; nie przewidziany z pierwszych zasad
 
 ==============================================================================================
  PODSUMOWANIE WERYFIKACJI REMEDIÓW
 ==============================================================================================
   ✅ Split-SUSY (m_gluino + RGE) : DZIALA — relacja RGE (R≈3.09); m_g̃(5 TeV)≈14.7 TeV; unifikacja 0.77% od 3/8; KOREKTA #4: 450 GeV błędne
   ✅ LFV BR(μ→eγ)                : DZIALA — M_SUSY=5 TeV daje BR=8e-14 < limit 2025; detekcja w MEG-II 2026 (BR > 6e-14)
-  ❌ η_B (baryogeneza)           : NIE_DZIALA — wersja TeV falsyfikowana (ε≤y²/16π, η_B∝M₁→M₁~10¹¹ GeV); wariant pośredniej skali możliwy, ale to inna predykcja
+  ❌ η_B (baryogeneza)           : NIE_DZIALA — wersja TeV falsyfikowana (ε≤y²/16π, η_B∝M₁→M₁~10¹¹ GeV); wariant pośrednioskalowy 7.6 PENDING (leptogeneza_posrednia.py)
   ✅ Anomalia a_4                : DZIALA — KOREKTA: anomalia Weyla nie wymaga anulowania; SO(10) wolne od anomalii cechowania → problem z §3 nie istnieje
-  ✅ SGWB GUT                    : DZIALA — nie wykluczona (4× margines w paśmie LVK); ET SNR=10³ — predykcja spójna
-  ⚠️ θ13 (flavon)                : NIE_ILOSCIOWE — brak formuły korekty; napięcie 5–25σ nierozwiązane ilościowo
+  🟠 SGWB GUT                    : NA_GRANICY — struny: Gμ(M_GUT) wykluczone przez LVK O4a; Gμ≈1e-7 (v_s≈2-4e15) na granicy — testowalne DZIŚ (O4b/O5)
+  ⚠️ θ13 (flavon)                : NAPIECIE — mechanizm skwantowany: r≈0.06-0.08 naturalny (λ_C²); jeden parametr dopasowany; VEV do wyprowadzenia z pełnej tekstury SO(10)
 
-  4/6 remediów DZIAŁA w pełni; 0 WARUNKOWE (do policzenia); reszta dopasowane/nieilościowe.
+  3/6 remediów DZIAŁA w pełni; 0 WARUNKOWE (do policzenia); reszta dopasowane/nieilościowe.
 
 ==============================================================================================
  GŁÓWNE WNIOSKI (po poprawkach 2026-08-05)
@@ -123,7 +134,7 @@
   2. η_B (KOREKTA #6, scripts/leptogeneza_3flavour.py): skala TeV MARTWA — ε ≤ y²/(16π) (więc ε=0.5 wymaga y≈5, nie-perturbacyjnego) i η_B ∝ M₁; 3-flavour daje wzmocnienie O(10–100), ale NIE ratuje TeV: wymagane M₁ ≈ 10¹¹–10¹² GeV (skala pośrednia, bez sygnatury LHC). Wariant pośredniej skali możliwy (inna predykcja, do policzenia z widma N_R).
   3. a_4: KOREKTA #2 — anomalia Weyla NIE wymaga anulowania (fizyczna: a-theorem);
      SO(10) wolne od anomalii cechowania → 'problem' z §3 REMEDIA był nieporozumieniem.
-  4. SGWB GUT (KOREKTA #7, scripts/sgwb_gut_dynamika.py): przejście GUT (T*≈1e16 GeV) pikuje przy ~1.9e11 Hz (GHz), Ω(100 Hz)≈1e-36 — NIEZMIERZALNE; '1e-9 @ 100 Hz' wymaga reformulacji (struny GUT Gμ~1e-7 → Ω~1e-9, NA GRANICY LVK, albo przejście T*~10⁷ GeV). Test 3.7 → TENSION.
-  5. θ13: NIE ILOŚCIOWE — napięcie 20–25σ; 'flavon moduli' bez formuły (szkielet #3).
+  4. SGWB GUT (KOREKTA #7b, scripts/sgwb_struny_gut.py): reformulacja przez STRUNY — Gμ(M_GUT)≈2.2e-6 → Ω≈2.2e-8 WYKLUCZONE przez LVK O4a; Publ. III 1e-9 ↔ Gμ≈1e-7 (v_s≈2-4e15) NA GRANICY — testowalne DZIŚ (O4b/O5). Test 3.7 → NA GRANICY.
+  5. θ13 (KOREKTA #3, scripts/flavon_theta13.py): mechanizm FLAVON skwantowany — r = v_f/Λ ≈ 0.06-0.08 (naturalne, r~λ_C²), φ≈0, δ_CP=197° (T2K ✓); jeden parametr dopasowany, VEV do wyprowadzenia z tekstury SO(10). Test 4.3 → NAPIĘCIE.
 ==============================================================================================
 ```

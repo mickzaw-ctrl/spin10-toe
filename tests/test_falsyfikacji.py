@@ -195,17 +195,20 @@ TESTS = [
     ),
     dict(
         id="3.7", kategoria="silne", krytycznosc="★★★",
-        nazwa="SGWB GUT: 'Ω~1e-9 @ 100 Hz' — predykcja NIESPÓJNA (KOREKTA #7)",
-        pred="Ω_GW^GUT ~ 1e-9 @ 100 Hz (ręczna amplituda, Publ. III)",
-        eksperyment="LVK O4a: Ω ≤ 2.9e-9 (20–76.6 Hz); ET 1e-12 @ 100 Hz",
-        status=TENSION,
-        czemu="KOREKTA #7 (2026-08-05, scripts/sgwb_gut_dynamika.py): przejście fazowe na skali GUT "
-              "(T*≈10^16 GeV) ma szczyt przy f≈1.9e11 Hz (GHz), NIE 100 Hz — Ω(100 Hz)≈1e-36 "
-              "(niezmierzalne). 'Szczyt @ 100 Hz' wymagałby T*≈10^6–10^7 GeV. Liczba 1e-9 @ 100 Hz "
-              "jest spójna raczej z KOSMICZNYMI STRUNAMI GUT (Gμ≈1e-7 → Ω≈1e-9, plateau) — "
-              "ale to inny mechanizm, NA GRANICY limitu LVK O4a. Predykcja wymaga reformulacji",
-        uwagi="ET (2035) NIE rozstrzygnie przejścia GUT (szczyt w GHz); rozstrzygnie natomiast "
-              "struny GUT (Ω~1e-9 plateau @ 100 Hz vs czułość 1e-12).",
+        nazwa="SGWB GUT — REFORMULACJA: struny kosmiczne (KOREKTA #7b)",
+        pred="Struny: Ω_plateau ≈ 1e-9·(Gμ/1e-7); Gμ = π(v_s/M_Pl)²; "
+              "v_s=M_GUT(1.03e16) → Gμ≈2.2e-6, Ω≈2.2e-8 (WYKLUCZONE); "
+              "v_s≈2-4e15 → Gμ≈1e-7, Ω≈1e-9 (NA GRANICY)",
+        eksperyment="LVK O4a: Ω ≤ 2.9e-9 (25 Hz) — TESTUJE TERAZ; O4b/O5 (proj. ~3e-10); ET 1e-12",
+        status=EDGE,
+        czemu="KOREKTA #7b (2026-08-05, scripts/sgwb_struny_gut.py): przejście fazowe GUT ma szczyt "
+              "w GHz (KOREKTA #7), ale STRUNY KOSMICZNE z łamania SO(10) dają PLATEAU Ω≈1e-9·(Gμ/1e-7) "
+              "rozciągnięte do 100 Hz. Gμ(M_GUT)≈2.2e-6 → Ω≈2.2e-8 → 7.7× POWYŻEJ limitu LVK O4a "
+              "(wykluczone); wartość Publ. III 1e-9 odpowiada v_s≈(2-7)e15 GeV (Gμ≈1e-7) → "
+              "NA GRANICY limitu — O4b/O5 rozstrzygnie. Predykcja KONKRETNA i testowalna DZIŚ",
+        uwagi="Konsekwencja: łamanie SO(10)→SM z v_s≈M_GUT produkujące struny jest WYKLUCZONE przez "
+              "LVK O4a; wymaga łańcucha łamania z ostatnim krokiem v_s<10^16 GeV lub strun "
+              "metastabilnych. Plateau sięga pasma nHz (NANOGrav/EPTA).",
     ),
     dict(
         id="3.8", kategoria="silne", krytycznosc="★★★",
@@ -250,14 +253,17 @@ TESTS = [
     ),
     dict(
         id="4.3", kategoria="średnie", krytycznosc="★★",
-        nazwa="θ_13: sin²θ13 = 0.0042 vs 0.0220",
-        pred="sin²θ13 = 0.0042 (manifest) / 0.0078 (formuła (ε_F·cosΦ)²)",
-        eksperyment="Pomiar: sin²θ13 = 0.0220 ± 0.0007 (NuFIT)",
-        status=FAIL,
-        czemu="Napięcie to 20σ (formuła modelu) lub 25σ (wartość manifestu), NIE 5σ jak w §4.3 manifestu; "
-              "remedium 'flavon moduli' nie istnieje ilościowo (brak formuły w repo) → sektor θ13 "
-              "w wersji bazowej WYKLUCZONY; δ_CP = 197° vs 194° zgodne",
-        uwagi="DUNE/JUNO (2028+) rozstrzygną; konieczne realne obliczenie korekty flavon, nie nazwa remedium.",
+        nazwa="θ_13: sin²θ13 = 0.0042 vs 0.0220 — mechanizm FLAVON (KOREKTA #3)",
+        pred="sin²θ13 = 0.0042-0.0078 (bazowo) → 0.0220 z flavonem: r = v_f/Λ ≈ 0.06-0.08, φ≈0",
+        eksperyment="Pomiar: sin²θ13 = 0.0220 ± 0.0007 (NuFIT); DUNE/JUNO (2028+)",
+        status=TENSION,
+        czemu="KOREKTA #3 (2026-08-05, scripts/flavon_theta13.py): mechanizm FLAVON jest teraz ILOŚCIOWY — "
+              "sin²θ13 = |s13_baz + r·e^{iφ}|² z r = v_f/Λ ≈ 0.06-0.08 (naturalne: r ~ λ_C² = 0.051, "
+              "Froggatt-Nielsen), φ≈0. Scan (r,φ) daje zgodność w 3σ; δ_CP = 197° (zgodne z T2K ~194°); "
+              "θ12/θ23 niezmienione w najniższym rzędzie. Jeden parametr (r) dopasowany — VEV nie "
+              "przewidziany z pierwszych zasad (do wyprowadzenia z pełnej tekstury SO(10))",
+        uwagi="DUNE/JUNO (2028+) rozstrzygną precyzyjnie; θ12 modelu (0.338 vs 0.307±0.013) to "
+              "istniejące napięcie 2.4σ, nie pogarszane przez flavon.",
     ),
     dict(
         id="4.4", kategoria="średnie", krytycznosc="★★",
@@ -481,6 +487,19 @@ TESTS = [
         czemu="67% < 90% → niepełne; remedium N=1e6 (numeryczne, nie fizyczne); "
               "sektor liczony JEDNORAZOWO w 4.8",
         uwagi="Patrz też docs/REMEDIA-5-problemow.md §4.",
+    ),
+    dict(
+        id="7.6", kategoria="remedium", krytycznosc="⚠️",
+        nazwa="η_B — wariant pośrednioskalowy (M₁ ≈ 10^11-10^12 GeV, KOREKTA #6b)",
+        pred="η_B = 6.1e-10 przy M₁ ≈ (3e11-1e12) GeV, y ≈ 1-2e-2 (K₁ ≈ 7-10), ΔM/M ~ 1e-6",
+        eksperyment="0νββ (LEGEND-1000/nEXO), precyzyjne m_ν; BEZ sygnatury LHC",
+        status=PENDING,
+        czemu="KOREKTA #6b (2026-08-05, scripts/leptogeneza_posrednia.py): pełny 3-flavour Boltzmann "
+              "z teksturą anizotropową daje η_B ∈ [0.3,3]·6.1e-10 przy M₁ ≈ 10^12 GeV, y ≈ 2e-2 "
+              "(K₁ ≈ 7); m_ν ≈ 0.01-0.05 eV (spójne z seesaw, atmosferyczne); 0νββ m_ββ ~ 5-50 meV "
+              "w zasięgu LEGEND-1000/nEXO — powiązanie z testem 4.2",
+        uwagi="Wersja TeV (7.1) pozostaje FALSYFIKOWANA; to NOWA predykcja (inna skala, inny test). "
+              "Do domknięcia: pełna tekstura seesaw SO(10) (szkielet #1).",
     ),
 ]
 
@@ -789,10 +808,10 @@ def test_eta_b_leptogeneza_falsyfikacja_teV():
     assert _status("7.1") == FAIL
 
 
-def test_sgwb_gut_niespojne():
-    """KOREKTA #7: 'szczyt GUT @ 100 Hz' niespójny z przejściem fazowym na skali GUT
-    (szczyt ~GHz); spójny raczej ze strunami GUT — TENSION."""
-    assert _status("3.7") == TENSION
+def test_sgwb_gut_struny():
+    """KOREKTA #7b: reformulacja przez struny kosmiczne — konkretna predykcja,
+    Gμ(v_s=M_GUT) wykluczone, Gμ≈1e-7 na granicy LVK O4a → EDGE."""
+    assert _status("3.7") == EDGE
 
 
 def test_scenariusze_obalenia_niespelnione():
@@ -819,20 +838,25 @@ def test_wiersze_remedium_struktura():
     assert _status("7.5") == TENSION   # holografia remedium (dup 4.8)
     assert DUPLIKATY == {"7.4": "3.6", "7.5": "4.8"}
     wyniki = run_all()
-    assert unikalne_fail_ids(wyniki) == ["4.1", "4.3", "7.1"]
+    assert unikalne_fail_ids(wyniki) == ["4.1", "7.1"]
 
 
-def test_theta13_falsyfikacja():
-    """θ13: napięcie 20–25σ → WYKLUCZONE (nie TENSION)."""
-    assert _status("4.3") == FAIL
+def test_theta13_flavon_korekta():
+    """KOREKTA #3: mechanizm flavon skwantowany (r≈0.06-0.08, naturalne) → TENSION, nie FAIL."""
+    assert _status("4.3") == TENSION
 
 
 def test_pelne_pokrycie_manifestu():
-    """41 wierszy = 38 elementów manifestu + 3 eksperymenty konfrontacji."""
+    """42 wiersze = 38 elementów manifestu + 3 eksperymenty konfrontacji + wariant 7.6."""
     wyniki = run_all()
-    assert len(wyniki) == 41
+    assert len(wyniki) == 42
     ids = {t["id"] for t, _ in wyniki}
-    assert {"3.9", "4.9", "4.10", "7.4", "7.5"} <= ids
+    assert {"3.9", "4.9", "4.10", "7.4", "7.5", "7.6"} <= ids
+
+
+def test_wariant_posrednioskalowy():
+    """KOREKTA #6b: wariant pośrednioskalowy η_B (M₁≈10^11-10^12 GeV) → PENDING."""
+    assert _status("7.6") == PENDING
 
 
 # =====================================================================

@@ -117,30 +117,36 @@ python3 tests/test_falsyfikacji.py                          # raport w terminalu
 python3 tests/test_falsyfikacji.py --report results/RAPORT_FALSYFIKACJI_2026.md
 python3 scripts/weryfikacja_remediow.py                     # weryfikacja remediów P1
 python3 scripts/falsyfikacja_bayes.py                       # MCMC (płaskie priors + dane 2026)
-python3 scripts/leptogeneza_3flavour.py                     # 3-flavour Boltzmann η_B (7.1)
-python3 scripts/sgwb_gut_dynamika.py                        # SGWB z dynamiki przejścia fazowego (3.7)
+python3 scripts/leptogeneza_3flavour.py                     # 3-flavour Boltzmann η_B (7.1, KOREKTA #6)
+python3 scripts/leptogeneza_posrednia.py                    # wariant pośrednioskalowy η_B (7.6, #6b)
+python3 scripts/flavon_theta13.py                           # mechanizm flavon θ13 (4.3, KOREKTA #3)
+python3 scripts/sgwb_struny_gut.py                          # SGWB GUT: struny kosmiczne (3.7, #7b)
+python3 scripts/sgwb_gut_dynamika.py                        # SGWB z dynamiki przejścia fazowego (3.7, #7)
 python3 scripts/porownanie_mcmc.py                          # stary (kołowy) vs nowy MCMC
 pytest tests/test_falsyfikacji.py -q                        # asercje jednostkowe
 ```
 
-**Werdykt (2026-08-05):** ✅ 9 ZGODNE · ✓ 10 POTWIERDZONE · ⏳ 10 OCZEKUJE ·
-🟠 4 NA GRANICY (3 sektory) · ⚠️ 5 NAPIĘCIE (4 sektory) · ❌ 3 WYKLUCZONE (41 wierszy / 39 sektorów).
+**Werdykt (2026-08-05):** ✅ 9 ZGODNE · ✓ 10 POTWIERDZONE · ⏳ 11 OCZEKUJE ·
+🟠 5 NA GRANICY (4 sektory) · ⚠️ 5 NAPIĘCIE (4 sektory) · ❌ 2 WYKLUCZONE (42 wiersze / 40 sektorów).
 
 - **Globalne kryteria obalenia (§9.1 manifestu) NIE są spełnione** — model formalnie niesfalsyfikowany,
   wszystkie decydujące pomiary przypadają na lata 2030–2035.
-- **Wersja bazowa — 3 sektory WYKLUCZONE**: BR(μ→eγ)=5e-11 (~330× ponad limit MEG-II),
-  sin²θ₁₃ (20–25σ, nie 5σ!), η_B (skala TeV — patrz KOREKTA #6).
+- **Wersja bazowa — 2 sektory WYKLUCZONE**: BR(μ→eγ)=5e-11 (~330× ponad limit MEG-II),
+  η_B (skala TeV — patrz KOREKTA #6).
 - **KOREKTY 2026 (poprawa modelu)**: m_gluino „450 GeV" było hardcoded — relacja RGE (R=3.09)
-  daje 2.9 TeV @ 1 TeV (na granicy LHC, nie wykluczone); a₄=−6.23 to anomalia **Weyla** — nie
-  wymaga anulowania; η_B: ε≤y²/(16π) (ε=0.5 → y≈5 nie-perturbacyjne) i η_B∝M₁ → wersja TeV
-  martwa, wymagane M₁≈10¹¹–10¹² GeV (pełny 3-flavour Boltzmann); SGWB GUT „1e-9 @ 100 Hz"
-  niespójne z przejściem GUT (szczyt ~GHz) — spójne raczej ze strunami GUT.
-- **Remedia (weryfikacja ilościowa)**: Split-SUSY + LFV + a₄ **działają**; η_B **nie działa**
-  w wersji TeV (wariant pośredniej skali możliwy); θ₁₃ „flavon moduli" — **bez formuły ilościowej**.
+  daje 2.9 TeV @ 1 TeV (na granicy LHC); a₄=−6.23 to anomalia **Weyla** — nie wymaga anulowania;
+  **θ₁₃**: mechanizm flavon skwantowany (r=v_f/Λ≈0.06–0.08, naturalne — KOREKTA #3) → sektor
+  uratowany z WYKLUCZONY na NAPIĘCIE; **SGWB GUT**: reformulacja przez **struny kosmiczne**
+  (KOREKTA #7b) — Gμ(M_GUT) wykluczone przez LVK O4a, Gμ≈1e-7 (v_s≈2–4e15 GeV) na granicy,
+  testowalne **dziś**; **η_B**: wariant pośrednioskalowy M₁≈10¹¹–10¹² GeV (KOREKTA #6b) —
+  nowa predykcja 0νββ (LEGEND-1000/nEXO), bez sygnatury LHC.
+- **Remedia (weryfikacja ilościowa)**: Split-SUSY + LFV + a₄ **działają**; η_B-TeV **martwa**;
+  θ₁₃ **NAPIĘCIE** (mechanizm naturalny, 1 parametr dopasowany).
 - **MCMC (płaskie priors)**: przetrwanie tylko przy M_SUSY ≈ 6–24 TeV (mediana 13 TeV);
-  θ₁₃ to stały deficyt 20σ; stare MCMC (gaussowskie priors) było **kołowe** (porownanie_mcmc.py).
+  stare MCMC (gaussowskie priors) było **kołowe** (porownanie_mcmc.py).
 
 Pełne raporty: `results/RAPORT_FALSYFIKACJI_2026.md`, `results/WERYFIKACJA_REMEDIOW_2026.md`,
+`results/SGWB_STRUNY_2026.md`, `results/FLAVON_TH13_2026.md`, `results/LEPTOGENEZA_POSREDNIA_2026.md`,
 szczegóły w `docs/TESTY-manifest.md` (§12).
 
 ---
@@ -177,14 +183,17 @@ spin10-toe/
 │   ├── remedia_5_problemow.py            # Remedies scripts
 │   ├── weryfikacja_remediow.py           # Quantitative remedies verification (2026)
 │   ├── falsyfikacja_bayes.py             # Bayesian falsification CLI (flat priors, 2026)
-│   ├── leptogeneza_solver.py             # 1-flavour resonant leptogenesis solver (7.1)
-│   ├── leptogeneza_3flavour.py           # Full 3-flavour Boltzmann solver (7.1, corrected)
-│   ├── sgwb_gut_dynamika.py              # SGWB from phase-transition dynamics (3.7)
+│   ├── leptogeneza_solver.py             # 1-flavour resonant leptogenesis solver (7.1, historical)
+│   ├── leptogeneza_3flavour.py           # Full 3-flavour Boltzmann solver (7.1, KOREKTA #6)
+│   ├── leptogeneza_posrednia.py          # Intermediate-scale η_B variant (7.6, KOREKTA #6b)
+│   ├── sgwb_gut_dynamika.py              # SGWB from phase-transition dynamics (3.7, KOREKTA #7)
+│   ├── sgwb_struny_gut.py                # SGWB GUT: cosmic strings (3.7, KOREKTA #7b)
+│   ├── flavon_theta13.py                 # Flavon mechanism for θ13 (4.3, KOREKTA #3)
 │   ├── porownanie_mcmc.py                # Old (circular) vs new (flat) MCMC comparison
 │   └── publikacja_*_obliczenia.py        # Pub. I–VI standalone calculations
 ├── tests/
 │   ├── testy_eksperymentalne.py     # Experimental tests
-│   └── test_falsyfikacji.py         # Falsification suite: 41 rows vs 2026 data + pytest asserts
+│   └── test_falsyfikacji.py         # Falsification suite: 42 rows vs 2026 data + pytest asserts
 ├── docs/
 │   ├── publications/                # PDF papers (Pub. I–VI)
 │   └── *.md                         # Rich theoretical documentation

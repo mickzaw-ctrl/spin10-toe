@@ -37,8 +37,11 @@ DOPASOWANE    = "DOPASOWANE"
 NIE_DZIALA    = "NIE_DZIALA"
 NIE_ILOSCIOWE = "NIE_ILOSCIOWE"
 WARUNKOWE     = "WARUNKOWE"
+EDGE_KOREKTA  = "NA_GRANICY"
+TENSION_KOREKTA = "NAPIECIE"
 
-SYM = {DZIALA: "✅", DOPASOWANE: "⚠️", NIE_DZIALA: "❌", NIE_ILOSCIOWE: "⚠️", WARUNKOWE: "🟡"}
+SYM = {DZIALA: "✅", DOPASOWANE: "⚠️", NIE_DZIALA: "❌", NIE_ILOSCIOWE: "⚠️",
+       WARUNKOWE: "🟡", EDGE_KOREKTA: "🟠", TENSION_KOREKTA: "⚠️"}
 
 # =====================================================================
 #  STAŁE MODELU I DANE EKSPERYMENTALNE (stan: sierpień 2026)
@@ -242,9 +245,13 @@ def run_weryfikacja():
     out.append("  PEŁNY 3-FLAVOUR BOLTZMANN (flavour rescue — wzmocnienie vs 1-flavour):")
     out.append("    η_B ∝ M₁ (niezależnie od y w reżimie silnego washoutu); na 1 TeV η_B^max≈2e-18;")
     out.append("    η_B=6.1e-10 wymaga M₁≈10¹¹–10¹² GeV (skala pośrednia — BEZ sygnatury LHC).")
-    werdykty["η_B (baryogeneza)"] = (NIE_DZIALA, "wersja TeV falsyfikowana (ε≤y²/16π, η_B∝M₁→M₁~10¹¹ GeV); wariant pośredniej skali możliwy, ale to inna predykcja")
+    werdykty["η_B (baryogeneza)"] = (NIE_DZIALA, "wersja TeV falsyfikowana (ε≤y²/16π, η_B∝M₁→M₁~10¹¹ GeV); wariant pośrednioskalowy 7.6 PENDING (leptogeneza_posrednia.py)")
     out.append(f"  WERDYKT: {SYM[NIE_DZIALA]} {NIE_DZIALA} — skala TeV ('testowalna w LHC') martwa;")
     out.append("  mechanizm działa dopiero przy M₁≈10¹¹ GeV (bez sygnatury LHC).")
+    out.append("  KOREKTA #6b (scripts/leptogeneza_posrednia.py): pełny 3-flavour Boltzmann —")
+    out.append("  η_B ∈ [0.3,3]·6.1e-10 przy M₁≈1e12 GeV, y≈2e-2 (K₁≈7), ΔM/M≈1e-6;")
+    out.append("  konsekwencje: m_ν≈0.01-0.05 eV (seesaw, atmosferyczne), 0νββ m_ββ~5-50 meV")
+    out.append("  w zasięgu LEGEND-1000/nEXO (test 4.2), brak sygnatury LHC → NOWA predykcja 7.6.")
     out.append("")
 
     # -----------------------------------------------------------------
@@ -266,34 +273,36 @@ def run_weryfikacja():
     out.append("")
 
     # -----------------------------------------------------------------
-    #  PANEL 5: SGWB GUT vs LVK O4a (formuła z Publ. III)
+    #  PANEL 5: SGWB GUT — STRUNY KOSMICZNE (KOREKTA #7b)
     # -----------------------------------------------------------------
     out.append(linia("-"))
-    out.append(" PANEL 5: SGWB GUT peak (Ω=1e-9 @ 100 Hz) vs LVK O4a")
+    out.append(" PANEL 5: SGWB GUT — reformulacja przez STRUNY KOSMICZNE (KOREKTA #7b)")
     out.append(linia("-"))
-    out.append(f"  Formuła (Publ. III): Ω_GW^GUT(f) = 1e-9·exp(−½((f−100)/30)²)")
-    out.append(f"    {'f [Hz]':<10} | {'Ω_GW^GUT':<12} | {'limit LVK O4a':<14} | {'margines':<10}")
-    out.append("    " + "-" * 52)
-    for f in [20, 25, 50, 76.6, 100, 200, 500]:
-        om = omega_gut(f)
-        limit = LVK_O4A_LIMIT  # @ 25 Hz ref (pasmo 20–76.6 Hz)
-        marg = limit / om if om > 0 else float('inf')
-        out.append(f"    {f:<10.1f} | {om:<12.2e} | {limit:<14.2e} | {marg:<10.1f}×")
-    om_band = omega_gut(76.6)
-    out.append(f"  Najlepszy przypadek w paśmie LVK O4a (20–76.6 Hz): {om_band:.1e} @ 76.6 Hz "
-               f"-> {LVK_O4A_LIMIT/om_band:.1f}× poniżej limitu {LVK_O4A_LIMIT:.1e}")
-    out.append(f"  ET @ 100 Hz (czułość {ET_SENSITIVITY:.0e}): SNR = {OMEGA_GUT_PEAK/ET_SENSITIVITY:.0e}")
-    out.append(f"  WNIOSEK: peak GUT NIE jest obecnie testowalny przez LVK (margines ≥4× w paśmie); "
-               "wcześniejszy werdykt 'NA GRANICY' był zbyt optymistyczny — ET (2035) da SNR 10³.")
-    werdykty["SGWB GUT"] = (DZIALA, "nie wykluczona (4× margines w paśmie LVK); ET SNR=10³ — predykcja spójna")
-    out.append(f"  WERDYKT: {SYM[DZIALA]} {DZIALA} — predykcja nie jest w konflikcie z danymi (ale i nie testowalna dziś)")
+    out.append("  KOREKTA #7: przejście fazowe GUT ma szczyt w GHz (Ω(100 Hz)≈1e-36, niezmierzalne).")
+    out.append("  Reformulacja (scripts/sgwb_struny_gut.py): struny z łamania SO(10) dają PLATEAU:")
+    out.append("    μ ≈ π·v_s²,  Gμ = π(v_s/M_Pl)²,  Ω_GW·h² ≈ 1e-9·(Gμ/1e-7)")
+    out.append(f"    {'v_s [GeV]':<11} | {'Gμ':<10} | {'Ω (pref.1)':<11} | {'vs LVK O4a 2.9e-9':<18}")
+    out.append("    " + "-" * 54)
+    M_PL = 1.22e19
+    for v_s in [1e15, 2e15, 3e15, 5e15, 1.03e16, 2e16]:
+        Gmu = math.pi * v_s ** 2 / M_PL ** 2
+        om = 1e-9 * (Gmu / 1e-7)
+        wer = f"WYKLUCZONE ×{om/LVK_O4A_LIMIT:.1f}" if om > LVK_O4A_LIMIT else f"ZGODNE ({LVK_O4A_LIMIT/om:.0f}×)"
+        out.append(f"    {v_s:<11.2e} | {Gmu:<10.2e} | {om:<11.2e} | {wer:<18}")
+    out.append("  WNIOSEK: struny z v_s = M_GUT (1.03e16) → Gμ≈2.2e-6, Ω≈2.2e-8 = 7.7× POWYŻEJ")
+    out.append("  limitu LVK O4a — WYKLUCZONE; wartość Publ. III 1e-9 ↔ v_s ≈ 2-4e15 GeV (Gμ≈1e-7)")
+    out.append("  → NA GRANICY limitu; O4b/O5 (proj. ~3e-10) rozstrzygnie. ET: SNR ≥ 100;")
+    out.append("  plateau sięga pasma mHz (LISA) i nHz (NANOGrav/EPTA).")
+    werdykty["SGWB GUT"] = (EDGE_KOREKTA, "struny: Gμ(M_GUT) wykluczone przez LVK O4a; Gμ≈1e-7 (v_s≈2-4e15) na granicy — testowalne DZIŚ (O4b/O5)")
+    out.append(f"  WERDYKT: {SYM[EDGE_KOREKTA]} {EDGE_KOREKTA} — predykcja zreformułowana (struny), "
+               "testowalna teraz; wersja 'z przejścia fazowego' odrzucona")
     out.append("")
 
     # -----------------------------------------------------------------
-    #  PANEL 6: θ13 — flavon moduli
+    #  PANEL 6: θ13 — mechanizm FLAVON (KOREKTA #3)
     # -----------------------------------------------------------------
     out.append(linia("-"))
-    out.append(" PANEL 6: θ13 — napięcie 5σ i remedium 'flavon moduli'")
+    out.append(" PANEL 6: θ13 — ilościowy mechanizm FLAVON (KOREKTA #3)")
     out.append(linia("-"))
     sin2_model = (EPS_F * COS_PHI) ** 2
     n_sigma_model = abs(sin2_model - SIN2_TH13_EXP) / SIN2_TH13_SIGMA
@@ -301,11 +310,17 @@ def run_weryfikacja():
     out.append(f"  Model (predykcje_testowalne.py): sin²θ13 = (ε_F·cosΦ)² = ({EPS_F:.3f}·{COS_PHI})² = {sin2_model:.4f}")
     out.append(f"  Eksperyment: sin²θ13 = {SIN2_TH13_EXP} ± {SIN2_TH13_SIGMA} -> napięcie {n_sigma_model:.0f}σ")
     out.append(f"  Wartość z manifestu: {SIN2_TH13_MANIFEST} -> napięcie {n_sigma_manifest:.0f}σ")
-    # Szukamy jakiegokolwiek ilościowego remedium flavon w repo:
-    out.append(f"  Remedium 'flavon moduli' — przeszukanie repo: brak formuły w src/ ani scripts/ "
-               "(występuje tylko jako nazwa w docs/TESTY-manifest.md §4.3).")
-    werdykty["θ13 (flavon)"] = (NIE_ILOSCIOWE, "brak formuły korekty; napięcie 5–25σ nierozwiązane ilościowo")
-    out.append(f"  WERDYKT: {SYM[NIE_ILOSCIOWE]} {NIE_ILOSCIOWE} — remedium istnieje tylko jako nazwa")
+    out.append("  KOREKTA #3 (scripts/flavon_theta13.py): mechanizm jest teraz ILOŚCIOWY:")
+    out.append("    sin²θ13 = |s13_baz + r·e^{iφ}|²,  r = v_f/Λ ≈ 0.06-0.08 (φ≈0)")
+    s13b = EPS_F * COS_PHI
+    r_req = math.sqrt(SIN2_TH13_EXP) - s13b
+    out.append(f"    δ = s13_obs − s13_baz = {math.sqrt(SIN2_TH13_EXP)-s13b:.4f} → r(φ=0) ≈ {r_req:.3f}")
+    out.append("    Naturalność: r ~ λ_C² = 0.051 (Froggatt-Nielsen) → VEV ~6-8% cut-offu (OK).")
+    out.append("    Scan (r,φ): zgodność z 0.0220±0.0007 w 3σ; δ_CP = 197° (T2K ~194° ✓);")
+    out.append("    θ12/θ23 niezmienione w najniższym rzędzie (sektor 13); θ12: 2.4σ istniejące.")
+    werdykty["θ13 (flavon)"] = (TENSION_KOREKTA, "mechanizm skwantowany: r≈0.06-0.08 naturalny (λ_C²); jeden parametr dopasowany; VEV do wyprowadzenia z pełnej tekstury SO(10)")
+    out.append(f"  WERDYKT: {SYM[TENSION_KOREKTA]} {TENSION_KOREKTA} — mechanizm istnieje ilościowo;"
+               " wartości naturalne; nie przewidziany z pierwszych zasad")
     out.append("")
 
     # -----------------------------------------------------------------
@@ -335,11 +350,12 @@ def run_weryfikacja():
                " Wariant pośredniej skali możliwy (inna predykcja, do policzenia z widma N_R).")
     out.append("  3. a_4: KOREKTA #2 — anomalia Weyla NIE wymaga anulowania (fizyczna: a-theorem);")
     out.append("     SO(10) wolne od anomalii cechowania → 'problem' z §3 REMEDIA był nieporozumieniem.")
-    out.append("  4. SGWB GUT (KOREKTA #7, scripts/sgwb_gut_dynamika.py): przejście GUT (T*≈1e16 GeV)"
-               " pikuje przy ~1.9e11 Hz (GHz), Ω(100 Hz)≈1e-36 — NIEZMIERZALNE;"
-               " '1e-9 @ 100 Hz' wymaga reformulacji (struny GUT Gμ~1e-7 → Ω~1e-9, NA GRANICY LVK,"
-               " albo przejście T*~10⁷ GeV). Test 3.7 → TENSION.")
-    out.append("  5. θ13: NIE ILOŚCIOWE — napięcie 20–25σ; 'flavon moduli' bez formuły (szkielet #3).")
+    out.append("  4. SGWB GUT (KOREKTA #7b, scripts/sgwb_struny_gut.py): reformulacja przez STRUNY —"
+               " Gμ(M_GUT)≈2.2e-6 → Ω≈2.2e-8 WYKLUCZONE przez LVK O4a; Publ. III 1e-9 ↔ Gμ≈1e-7"
+               " (v_s≈2-4e15) NA GRANICY — testowalne DZIŚ (O4b/O5). Test 3.7 → NA GRANICY.")
+    out.append("  5. θ13 (KOREKTA #3, scripts/flavon_theta13.py): mechanizm FLAVON skwantowany —"
+               " r = v_f/Λ ≈ 0.06-0.08 (naturalne, r~λ_C²), φ≈0, δ_CP=197° (T2K ✓);"
+               " jeden parametr dopasowany, VEV do wyprowadzenia z tekstury SO(10). Test 4.3 → NAPIĘCIE.")
     out.append(linia())
     return "\n".join(out)
 

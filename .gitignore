@@ -31,3 +31,4 @@ Thumbs.db
 results/*.png
 results/*.csv
 results/*.npy
+.venv-test/
